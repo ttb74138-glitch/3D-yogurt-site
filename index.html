@@ -1,0 +1,5400 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YŌGRT — Premium Yogurt Experience</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=Outfit:wght@200;300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+
+/* ============================================================
+   CSS CUSTOM PROPERTIES & RESET
+   ============================================================ */
+
+:root {
+  --col-primary:    #c4150e;
+  --col-deep:       #7a0c08;
+  --col-darker:     #4a0604;
+  --col-darkest:    #1e0201;
+  --col-accent:     #e8351e;
+  --col-warm:       #f5c4a0;
+  --col-cream:      #fff5ee;
+  --col-white:      #ffffff;
+  --col-yogurt:     #f0ebe3;
+  --col-yogurt-2:   #e2d8cc;
+  --col-yogurt-3:   #c8bfb0;
+  --col-gold:       #d4a853;
+  --col-gold-light: #f0c870;
+
+  --font-display: 'Cormorant Garamond', serif;
+  --font-body:    'Outfit', sans-serif;
+
+  --ease-out-expo:  cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out:    cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-bounce:    cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --z-cursor:    9999;
+  --z-loader:    9998;
+  --z-nav:       1000;
+  --z-modal:     800;
+  --z-overlay:   500;
+  --z-floating:  100;
+  --z-content:   10;
+  --z-bg:        1;
+
+  --nav-h: 80px;
+  --section-pad: clamp(80px, 12vw, 160px);
+  --gutter: clamp(24px, 6vw, 80px);
+  --max-w: 1400px;
+
+  --radius-sm: 4px;
+  --radius-md: 12px;
+  --radius-lg: 24px;
+  --radius-xl: 48px;
+  --radius-full: 9999px;
+
+  --shadow-sm:  0 2px 8px rgba(0,0,0,0.12);
+  --shadow-md:  0 8px 32px rgba(0,0,0,0.2);
+  --shadow-lg:  0 24px 80px rgba(0,0,0,0.35);
+  --shadow-xl:  0 48px 120px rgba(0,0,0,0.5);
+  --shadow-red: 0 20px 60px rgba(196,21,14,0.4);
+}
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--col-darkest);
+  color: var(--col-white);
+  font-family: var(--font-body);
+  font-weight: 300;
+  line-height: 1.6;
+  overflow-x: hidden;
+  cursor: none;
+}
+
+body.menu-open { overflow: hidden; }
+
+img, video, svg { display: block; max-width: 100%; }
+a { color: inherit; text-decoration: none; }
+button { background: none; border: none; cursor: none; font-family: inherit; }
+ul, ol { list-style: none; }
+
+/* ============================================================
+   CUSTOM CURSOR
+   ============================================================ */
+
+.cursor-dot {
+  position: fixed;
+  top: 0; left: 0;
+  width: 8px; height: 8px;
+  background: var(--col-white);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: var(--z-cursor);
+  transform: translate(-50%, -50%);
+  transition: width 0.2s var(--ease-out-expo),
+              height 0.2s var(--ease-out-expo),
+              background 0.2s ease,
+              opacity 0.2s ease;
+  will-change: transform;
+}
+
+.cursor-ring {
+  position: fixed;
+  top: 0; left: 0;
+  width: 36px; height: 36px;
+  border: 1.5px solid rgba(255,255,255,0.5);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: var(--z-cursor);
+  transform: translate(-50%, -50%);
+  transition: width 0.35s var(--ease-out-expo),
+              height 0.35s var(--ease-out-expo),
+              border-color 0.25s ease,
+              opacity 0.25s ease;
+  will-change: transform;
+}
+
+.cursor-dot.hover  { width: 0; height: 0; opacity: 0; }
+.cursor-ring.hover { width: 64px; height: 64px; border-color: var(--col-accent); background: rgba(196,21,14,0.08); }
+
+.cursor-dot.click  { transform: translate(-50%,-50%) scale(0.5); }
+.cursor-ring.click { transform: translate(-50%,-50%) scale(0.85); }
+
+.cursor-dot.light  { background: var(--col-darkest); }
+.cursor-ring.light { border-color: rgba(0,0,0,0.4); }
+
+/* ============================================================
+   PAGE LOADER
+   ============================================================ */
+
+.loader {
+  position: fixed;
+  inset: 0;
+  background: var(--col-darkest);
+  z-index: var(--z-loader);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 32px;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+
+.loader.hidden {
+  opacity: 0;
+  visibility: hidden;
+}
+
+.loader-logo {
+  font-family: var(--font-display);
+  font-size: clamp(3rem, 8vw, 6rem);
+  font-weight: 300;
+  letter-spacing: 0.3em;
+  color: var(--col-white);
+  opacity: 0;
+  transform: translateY(20px);
+  animation: loaderLogoIn 0.8s var(--ease-out-expo) 0.3s forwards;
+}
+
+@keyframes loaderLogoIn {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.loader-bar-wrap {
+  width: 200px;
+  height: 1px;
+  background: rgba(255,255,255,0.15);
+  position: relative;
+  overflow: hidden;
+}
+
+.loader-bar {
+  position: absolute;
+  top: 0; left: 0;
+  height: 100%;
+  background: var(--col-accent);
+  width: 0%;
+  animation: loaderBar 2s var(--ease-in-out) 0.5s forwards;
+}
+
+@keyframes loaderBar {
+  0%   { width: 0%; }
+  30%  { width: 35%; }
+  60%  { width: 70%; }
+  85%  { width: 88%; }
+  100% { width: 100%; }
+}
+
+.loader-percent {
+  font-size: 0.75rem;
+  letter-spacing: 3px;
+  color: rgba(255,255,255,0.4);
+  font-weight: 300;
+}
+
+/* ============================================================
+   NAVIGATION
+   ============================================================ */
+
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: var(--nav-h);
+  z-index: var(--z-nav);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--gutter);
+  transition: background 0.4s ease, backdrop-filter 0.4s ease;
+}
+
+.nav.scrolled {
+  background: rgba(30,2,1,0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.nav-inner {
+  width: 100%;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* Logo */
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  z-index: 10;
+}
+
+.nav-logo-mark {
+  width: 42px; height: 42px;
+  border: 1.5px solid rgba(255,255,255,0.5);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--col-white);
+  transition: border-color 0.3s ease, background 0.3s ease;
+}
+
+.nav-logo:hover .nav-logo-mark {
+  border-color: var(--col-accent);
+  background: rgba(196,21,14,0.12);
+}
+
+.nav-logo-text {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--col-white);
+}
+
+/* Desktop links */
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+}
+
+.nav-link {
+  font-size: 0.78rem;
+  font-weight: 400;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.7);
+  position: relative;
+  padding: 4px 0;
+  transition: color 0.3s ease;
+}
+
+.nav-link::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 0; height: 1px;
+  background: var(--col-accent);
+  transition: width 0.35s var(--ease-out-expo);
+}
+
+.nav-link:hover { color: var(--col-white); }
+.nav-link:hover::after { width: 100%; }
+
+/* Nav CTA */
+.nav-cta {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.nav-cart-btn {
+  position: relative;
+  width: 40px; height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255,255,255,0.7);
+  transition: color 0.3s ease;
+}
+
+.nav-cart-btn:hover { color: var(--col-white); }
+
+.nav-cart-count {
+  position: absolute;
+  top: 2px; right: 2px;
+  width: 16px; height: 16px;
+  background: var(--col-accent);
+  border-radius: 50%;
+  font-size: 0.55rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--col-white);
+}
+
+.nav-order-btn {
+  padding: 10px 24px;
+  background: var(--col-accent);
+  color: var(--col-white);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border-radius: var(--radius-sm);
+  transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.nav-order-btn:hover {
+  background: var(--col-primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-red);
+}
+
+/* Hamburger */
+.hamburger {
+  display: none;
+  flex-direction: column;
+  gap: 6px;
+  padding: 4px;
+  z-index: 10;
+}
+
+.hamburger-line {
+  width: 28px;
+  height: 1.5px;
+  background: var(--col-white);
+  transition: transform 0.35s var(--ease-out-expo), opacity 0.3s ease, width 0.35s ease;
+  transform-origin: center;
+}
+
+.hamburger.active .hamburger-line:nth-child(1) {
+  transform: translateY(7.5px) rotate(45deg);
+}
+.hamburger.active .hamburger-line:nth-child(2) {
+  opacity: 0;
+  width: 0;
+}
+.hamburger.active .hamburger-line:nth-child(3) {
+  transform: translateY(-7.5px) rotate(-45deg);
+}
+
+/* Mobile menu */
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  background: var(--col-darkest);
+  z-index: calc(var(--z-nav) - 1);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+
+.mobile-menu.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.mobile-menu-link {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 8vw, 5rem);
+  font-weight: 300;
+  color: rgba(255,255,255,0.5);
+  letter-spacing: 0.05em;
+  transition: color 0.3s ease;
+  opacity: 0;
+  transform: translateY(30px);
+}
+
+.mobile-menu.active .mobile-menu-link {
+  opacity: 1;
+  transform: translateY(0);
+  transition: opacity 0.5s ease, transform 0.5s ease, color 0.3s ease;
+}
+
+.mobile-menu.active .mobile-menu-link:nth-child(1) { transition-delay: 0.1s; }
+.mobile-menu.active .mobile-menu-link:nth-child(2) { transition-delay: 0.15s; }
+.mobile-menu.active .mobile-menu-link:nth-child(3) { transition-delay: 0.2s; }
+.mobile-menu.active .mobile-menu-link:nth-child(4) { transition-delay: 0.25s; }
+.mobile-menu.active .mobile-menu-link:nth-child(5) { transition-delay: 0.3s; }
+
+.mobile-menu-link:hover { color: var(--col-white); }
+
+/* ============================================================
+   SCROLL PROGRESS BAR
+   ============================================================ */
+
+.scroll-progress {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px;
+  background: var(--col-accent);
+  z-index: calc(var(--z-nav) + 1);
+  width: 0%;
+  transition: width 0.1s linear;
+}
+
+/* ============================================================
+   HERO SECTION
+   ============================================================ */
+
+.hero {
+  position: relative;
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse 80% 80% at 50% 70%,
+    #c4150e 0%,
+    #8a0c08 35%,
+    #4a0604 65%,
+    #1e0201 100%);
+}
+
+/* Noise overlay */
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E");
+  opacity: 0.5;
+  z-index: 1;
+  pointer-events: none;
+}
+
+/* Radial vignette */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 60% 60% at 50% 50%,
+    transparent 30%,
+    rgba(30,2,1,0.4) 100%);
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* Animated background rings */
+.hero-rings {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 1;
+  pointer-events: none;
+}
+
+.hero-ring {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(255,255,255,0.04);
+  border-radius: 50%;
+  animation: heroRingPulse 6s ease-in-out infinite;
+}
+
+.hero-ring:nth-child(1) { width: 300px; height: 300px; animation-delay: 0s; }
+.hero-ring:nth-child(2) { width: 500px; height: 500px; animation-delay: 0.5s; }
+.hero-ring:nth-child(3) { width: 700px; height: 700px; animation-delay: 1s; }
+.hero-ring:nth-child(4) { width: 900px; height: 900px; animation-delay: 1.5s; }
+.hero-ring:nth-child(5) { width: 1100px; height: 1100px; animation-delay: 2s; }
+.hero-ring:nth-child(6) { width: 1300px; height: 1300px; animation-delay: 2.5s; }
+
+@keyframes heroRingPulse {
+  0%, 100% { opacity: 0.3; transform: translate(-50%, -50%) scale(1); }
+  50%       { opacity: 0.08; transform: translate(-50%, -50%) scale(1.05); }
+}
+
+/* Canvas for Three.js */
+#hero-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+/* Hero content layout */
+.hero-content {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: var(--max-w);
+  padding: 0 var(--gutter);
+  margin: 0 auto;
+  padding-top: var(--nav-h);
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 60px;
+}
+
+.hero-left {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.hero-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 0.7rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.5);
+  font-weight: 400;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: heroFadeUp 0.8s var(--ease-out-expo) 2.5s forwards;
+}
+
+.hero-eyebrow-line {
+  width: 40px; height: 1px;
+  background: var(--col-accent);
+}
+
+.hero-title {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 7vw, 7rem);
+  font-weight: 300;
+  line-height: 0.95;
+  color: var(--col-white);
+  opacity: 0;
+  transform: translateY(30px);
+  animation: heroFadeUp 1s var(--ease-out-expo) 2.7s forwards;
+}
+
+.hero-title em {
+  font-style: italic;
+  color: var(--col-warm);
+}
+
+.hero-title .hero-title-accent {
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(255,255,255,0.4);
+}
+
+.hero-desc {
+  font-size: 1rem;
+  font-weight: 300;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.75;
+  max-width: 420px;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: heroFadeUp 0.8s var(--ease-out-expo) 2.9s forwards;
+}
+
+.hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  opacity: 0;
+  transform: translateY(20px);
+  animation: heroFadeUp 0.8s var(--ease-out-expo) 3.1s forwards;
+}
+
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 36px;
+  background: var(--col-white);
+  color: var(--col-darkest);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border-radius: var(--radius-sm);
+  transition: background 0.3s ease, transform 0.4s var(--ease-bounce), box-shadow 0.3s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.btn-primary::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 0; height: 0;
+  background: rgba(196,21,14,0.1);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  transition: width 0.5s ease, height 0.5s ease;
+}
+
+.btn-primary:hover::before {
+  width: 300px;
+  height: 300px;
+}
+
+.btn-primary:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 48px rgba(255,255,255,0.15);
+}
+
+.btn-primary svg {
+  transition: transform 0.3s ease;
+}
+.btn-primary:hover svg {
+  transform: translateX(4px);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 32px;
+  border: 1px solid rgba(255,255,255,0.25);
+  color: rgba(255,255,255,0.8);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 400;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border-radius: var(--radius-sm);
+  transition: border-color 0.3s ease, color 0.3s ease, background 0.3s ease, transform 0.3s ease;
+}
+
+.btn-ghost:hover {
+  border-color: rgba(255,255,255,0.6);
+  color: var(--col-white);
+  background: rgba(255,255,255,0.05);
+  transform: translateY(-2px);
+}
+
+/* Stats strip */
+.hero-stats {
+  display: flex;
+  gap: 40px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255,255,255,0.1);
+  opacity: 0;
+  animation: heroFadeUp 0.8s var(--ease-out-expo) 3.3s forwards;
+}
+
+.hero-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.hero-stat-num {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--col-white);
+  line-height: 1;
+}
+.hero-stat-label {
+  font-size: 0.7rem;
+  letter-spacing: 1.5px;
+  color: rgba(255,255,255,0.4);
+  text-transform: uppercase;
+  margin-top: 4px;
+}
+
+/* Hero right — 3D product visualization */
+.hero-right {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 600px;
+  opacity: 0;
+  animation: heroFadeIn 1.2s ease 2.4s forwards;
+}
+
+@keyframes heroFadeIn {
+  to { opacity: 1; }
+}
+
+@keyframes heroFadeUp {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* 3D CSS product hero piece */
+.product-3d {
+  position: relative;
+  width: 320px;
+  height: 380px;
+  animation: productFloat 5s ease-in-out infinite;
+  filter: drop-shadow(0 60px 100px rgba(0,0,0,0.7));
+}
+
+@keyframes productFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  25%       { transform: translateY(-18px) rotate(1deg); }
+  75%       { transform: translateY(-8px) rotate(-0.5deg); }
+}
+
+/* Cherry 3D */
+.cherry-3d {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 220px;
+  height: 220px;
+  border-radius: 47% 53% 50% 50% / 50% 50% 53% 47%;
+  background:
+    radial-gradient(ellipse at 32% 28%,
+      #ff7a6a 0%,
+      #d42010 30%,
+      #9a0e09 60%,
+      #5a0805 100%);
+  box-shadow:
+    inset -25px -25px 50px rgba(0,0,0,0.45),
+    inset 12px 12px 35px rgba(255,200,180,0.18),
+    0 30px 80px rgba(0,0,0,0.6);
+  animation: cherryMorph 5s ease-in-out infinite;
+}
+
+@keyframes cherryMorph {
+  0%, 100% { border-radius: 47% 53% 50% 50% / 50% 50% 53% 47%; }
+  33%       { border-radius: 53% 47% 53% 47% / 47% 53% 47% 53%; }
+  66%       { border-radius: 50% 50% 47% 53% / 53% 47% 50% 50%; }
+}
+
+/* Cherry highlight */
+.cherry-3d::before {
+  content: '';
+  position: absolute;
+  top: 18%; left: 20%;
+  width: 38%; height: 26%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 40%, rgba(255,255,255,0.38), transparent 70%);
+  transform: rotate(-25deg);
+}
+
+/* Cherry subsurface secondary highlight */
+.cherry-3d::after {
+  content: '';
+  position: absolute;
+  bottom: 20%; right: 18%;
+  width: 22%; height: 16%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255,100,80,0.3), transparent 70%);
+}
+
+/* Yogurt column from top */
+.yogurt-column {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 24px;
+  z-index: 6;
+}
+
+.yogurt-col-tube {
+  width: 100%;
+  height: 200px;
+  background: linear-gradient(
+    to right,
+    var(--col-yogurt-3) 0%,
+    var(--col-yogurt) 30%,
+    #ffffff 50%,
+    var(--col-yogurt) 70%,
+    var(--col-yogurt-3) 100%
+  );
+  border-radius: 12px;
+  box-shadow: 3px 0 12px rgba(0,0,0,0.25), -2px 0 8px rgba(0,0,0,0.15);
+  position: relative;
+}
+
+.yogurt-col-tube::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 20%;
+  width: 20%; height: 100%;
+  background: rgba(255,255,255,0.35);
+  border-radius: 12px;
+}
+
+.yogurt-col-blob {
+  position: absolute;
+  bottom: -50px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80px;
+  height: 70px;
+  background: radial-gradient(
+    ellipse at 40% 35%,
+    #ffffff 0%,
+    var(--col-yogurt) 50%,
+    var(--col-yogurt-2) 80%,
+    var(--col-yogurt-3) 100%
+  );
+  border-radius: 48% 52% 55% 45% / 45% 48% 55% 52%;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+  animation: blobMorph 4s ease-in-out infinite;
+}
+
+@keyframes blobMorph {
+  0%, 100% { border-radius: 48% 52% 55% 45% / 45% 48% 55% 52%; }
+  50%       { border-radius: 52% 48% 45% 55% / 55% 52% 48% 45%; }
+}
+
+/* Drip trails from blob */
+.yogurt-drip-1,
+.yogurt-drip-2,
+.yogurt-drip-3 {
+  position: absolute;
+  background: linear-gradient(to bottom, var(--col-yogurt), rgba(240,235,227,0));
+  border-radius: 0 0 50% 50%;
+}
+
+.yogurt-drip-1 {
+  bottom: -90px; left: 50%;
+  transform: translateX(-60%);
+  width: 14px; height: 48px;
+  opacity: 0.85;
+  animation: dripAnim 3s ease-in-out infinite;
+}
+
+.yogurt-drip-2 {
+  bottom: -75px; left: 50%;
+  transform: translateX(10%);
+  width: 10px; height: 36px;
+  opacity: 0.6;
+  animation: dripAnim 3s ease-in-out 0.4s infinite;
+}
+
+.yogurt-drip-3 {
+  bottom: -65px; left: 50%;
+  transform: translateX(-130%);
+  width: 8px; height: 28px;
+  opacity: 0.5;
+  animation: dripAnim 3s ease-in-out 0.8s infinite;
+}
+
+@keyframes dripAnim {
+  0%, 100% { height: 48px; opacity: 0.85; }
+  50%       { height: 56px; opacity: 0.95; }
+}
+
+/* Yogurt spill wrap on cherry */
+.yogurt-spill-wrap {
+  position: absolute;
+  top: 168px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 140px;
+  z-index: 7;
+}
+
+.yogurt-spill-wrap svg {
+  width: 100%;
+  filter: drop-shadow(0 6px 16px rgba(0,0,0,0.25));
+}
+
+/* Floating flavor labels */
+.hero-float-label {
+  position: absolute;
+  background: rgba(30,2,1,0.75);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: var(--radius-md);
+  padding: 12px 18px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  animation: floatLabelIn 0.6s var(--ease-out-expo) forwards;
+}
+
+.hero-float-label:nth-child(1) {
+  top: 12%; right: -40px;
+  animation-delay: 3.5s;
+  animation-name: floatLabelInRight;
+}
+.hero-float-label:nth-child(2) {
+  top: 45%; left: -50px;
+  animation-delay: 3.7s;
+  animation-name: floatLabelInLeft;
+}
+.hero-float-label:nth-child(3) {
+  bottom: 10%; right: -30px;
+  animation-delay: 3.9s;
+  animation-name: floatLabelInRight;
+}
+
+@keyframes floatLabelInRight {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes floatLabelInLeft {
+  from { opacity: 0; transform: translateX(-20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.float-label-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.dot-red    { background: #e03028; box-shadow: 0 0 8px rgba(224,48,40,0.7); }
+.dot-purple { background: #8060d0; box-shadow: 0 0 8px rgba(128,96,208,0.7); }
+.dot-orange { background: #f09030; box-shadow: 0 0 8px rgba(240,144,48,0.7); }
+
+.float-label-text {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.5px;
+  color: var(--col-white);
+}
+.float-label-sub {
+  font-size: 0.62rem;
+  color: rgba(255,255,255,0.45);
+}
+
+/* Scroll indicator */
+.hero-scroll {
+  position: absolute;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  opacity: 0;
+  animation: heroFadeIn 0.8s ease 4s forwards;
+}
+
+.hero-scroll-text {
+  font-size: 0.62rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.35);
+  writing-mode: vertical-rl;
+}
+
+.hero-scroll-line {
+  width: 1px;
+  height: 50px;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.4), transparent);
+  animation: scrollLineAnim 1.5s ease-in-out infinite;
+}
+
+@keyframes scrollLineAnim {
+  0%   { transform: scaleY(0); transform-origin: top; opacity: 0; }
+  40%  { transform: scaleY(1); transform-origin: top; opacity: 1; }
+  60%  { transform: scaleY(1); transform-origin: bottom; opacity: 1; }
+  100% { transform: scaleY(0); transform-origin: bottom; opacity: 0; }
+}
+
+/* Side scroll labels */
+.hero-side-label {
+  position: absolute;
+  top: 50%;
+  font-size: 0.6rem;
+  letter-spacing: 5px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.2);
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.hero-side-label.left  {
+  left: 24px;
+  transform: translateY(-50%) rotate(-90deg);
+  transform-origin: left center;
+}
+.hero-side-label.right {
+  right: 24px;
+  transform: translateY(-50%) rotate(90deg);
+  transform-origin: right center;
+}
+
+.hero-side-label::after {
+  content: '';
+  width: 32px; height: 1px;
+  background: rgba(255,255,255,0.2);
+}
+
+/* ============================================================
+   MARQUEE STRIP
+   ============================================================ */
+
+.marquee-strip {
+  background: var(--col-accent);
+  padding: 14px 0;
+  overflow: hidden;
+  position: relative;
+  z-index: 10;
+}
+
+.marquee-track {
+  display: flex;
+  gap: 0;
+  animation: marqueeScroll 20s linear infinite;
+  white-space: nowrap;
+}
+
+.marquee-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 20px;
+  padding: 0 20px;
+  font-size: 0.72rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: rgba(255,255,255,0.85);
+  flex-shrink: 0;
+}
+
+.marquee-sep {
+  width: 4px; height: 4px;
+  background: rgba(255,255,255,0.5);
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+@keyframes marqueeScroll {
+  0%   { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+/* ============================================================
+   SECTION: ABOUT / PHILOSOPHY
+   ============================================================ */
+
+.section-about {
+  padding: var(--section-pad) var(--gutter);
+  background: linear-gradient(to bottom, #1e0201, #2a0302);
+  position: relative;
+  overflow: hidden;
+}
+
+.about-bg-text {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display);
+  font-size: clamp(8rem, 18vw, 20rem);
+  font-weight: 700;
+  color: rgba(255,255,255,0.025);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 0;
+  letter-spacing: -0.02em;
+}
+
+.about-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+
+.about-left {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.section-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.68rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: var(--col-accent);
+  font-weight: 500;
+  margin-bottom: 24px;
+}
+
+.section-tag::before {
+  content: '';
+  width: 24px; height: 1px;
+  background: var(--col-accent);
+}
+
+.section-title-lg {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 4.5vw, 4.5rem);
+  font-weight: 300;
+  line-height: 1.1;
+  color: var(--col-white);
+  margin-bottom: 28px;
+}
+
+.section-title-lg em {
+  font-style: italic;
+  color: var(--col-warm);
+}
+
+.section-body {
+  font-size: 1rem;
+  font-weight: 300;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.8;
+  margin-bottom: 20px;
+}
+
+.about-art-berry,
+.about-art-cherry,
+.about-art-mango {
+  margin: 0 auto;
+}
+
+.about-image-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  grid-template-rows: 200px 200px;
+  gap: 12px;
+}
+
+.about-img-card {
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  position: relative;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.about-img-card:first-child {
+  grid-row: span 2;
+}
+
+/* CSS art representing ingredients */
+.about-art-cherry {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 35% 30%, #ff7a6a, #c4150e 50%, #6a0806);
+  box-shadow: inset -8px -8px 20px rgba(0,0,0,0.4), 0 12px 30px rgba(0,0,0,0.4);
+  position: relative;
+}
+.about-art-cherry::before {
+  content: '';
+  position: absolute;
+  top: 15%; left: 20%;
+  width: 32%; height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255,255,255,0.3), transparent);
+  transform: rotate(-25deg);
+}
+
+.about-art-berry {
+  width: 70px; height: 70px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 35% 30%, #b090f0, #5030a0 50%, #200060);
+  box-shadow: inset -8px -8px 20px rgba(0,0,0,0.4), 0 12px 30px rgba(0,0,0,0.4);
+  position: relative;
+}
+.about-art-berry::before {
+  content: '';
+  position: absolute;
+  top: 15%; left: 20%;
+  width: 30%; height: 20%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255,255,255,0.3), transparent);
+}
+
+.about-art-mango {
+  width: 72px; height: 72px;
+  border-radius: 48% 52% 55% 45% / 50% 50% 50% 50%;
+  background: radial-gradient(ellipse at 35% 30%, #ffd060, #f09020 50%, #904000);
+  box-shadow: inset -8px -8px 20px rgba(0,0,0,0.4), 0 12px 30px rgba(0,0,0,0.4);
+  position: relative;
+}
+.about-art-mango::before {
+  content: '';
+  position: absolute;
+  top: 15%; left: 20%;
+  width: 30%; height: 20%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255,255,255,0.3), transparent);
+}
+
+.about-values {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 40px;
+}
+
+.about-value-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 20px 24px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius-md);
+  transition: background 0.3s ease, border-color 0.3s ease;
+}
+
+.about-value-item:hover {
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(255,255,255,0.12);
+}
+
+.about-value-icon {
+  width: 40px; height: 40px;
+  border-radius: var(--radius-sm);
+  background: rgba(196,21,14,0.2);
+  border: 1px solid rgba(196,21,14,0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1.2rem;
+}
+
+.about-value-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--col-white);
+  margin-bottom: 4px;
+}
+
+.about-value-desc {
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.45);
+  line-height: 1.6;
+}
+
+/* ============================================================
+   SECTION: FEATURED PRODUCTS
+   ============================================================ */
+
+.section-products {
+  padding: var(--section-pad) var(--gutter);
+  background: var(--col-darkest);
+  position: relative;
+}
+
+.products-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+}
+
+.products-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-bottom: 60px;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.products-header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.products-header .section-tag {
+  margin-bottom: 0;
+}
+
+.view-all-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.5);
+  transition: color 0.3s ease;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,0.15);
+}
+
+.view-all-link:hover { color: var(--col-white); }
+.view-all-link svg { transition: transform 0.3s ease; }
+.view-all-link:hover svg { transform: translateX(4px); }
+
+/* Filter tabs */
+.products-filters {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+}
+
+.filter-tab {
+  padding: 8px 20px;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: var(--radius-full);
+  font-size: 0.75rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.5);
+  cursor: none;
+  transition: all 0.3s ease;
+  background: transparent;
+}
+
+.filter-tab:hover,
+.filter-tab.active {
+  background: var(--col-accent);
+  border-color: var(--col-accent);
+  color: var(--col-white);
+}
+
+/* Products grid */
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+
+.product-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition:
+    transform 0.4s var(--ease-out-expo),
+    border-color 0.3s ease,
+    box-shadow 0.4s ease;
+  cursor: none;
+  position: relative;
+}
+
+.product-card:hover {
+  transform: translateY(-12px);
+  border-color: rgba(255,255,255,0.15);
+  box-shadow: var(--shadow-lg);
+}
+
+.product-card-badge {
+  position: absolute;
+  top: 16px; left: 16px;
+  background: var(--col-accent);
+  color: var(--col-white);
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  z-index: 2;
+}
+
+.product-card-badge.badge-new    { background: #2d8a4e; }
+.product-card-badge.badge-sale   { background: var(--col-accent); }
+.product-card-badge.badge-hot    { background: #d48010; }
+.product-card-badge.badge-ltd    { background: #6040b0; }
+
+.product-card-visual {
+  height: 200px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Gradient bg per flavor */
+.bg-strawberry  { background: radial-gradient(ellipse at 50% 60%, #d42010 0%, #6a0806 100%); }
+.bg-blueberry   { background: radial-gradient(ellipse at 50% 60%, #6040b0 0%, #200850 100%); }
+.bg-mango       { background: radial-gradient(ellipse at 50% 60%, #e08010 0%, #703000 100%); }
+.bg-peach       { background: radial-gradient(ellipse at 50% 60%, #d06040 0%, #6a2010 100%); }
+.bg-vanilla     { background: radial-gradient(ellipse at 50% 60%, #c8a860 0%, #6a5010 100%); }
+.bg-coconut     { background: radial-gradient(ellipse at 50% 60%, #9090a0 0%, #303040 100%); }
+.bg-passion     { background: radial-gradient(ellipse at 50% 60%, #c84080 0%, #601020 100%); }
+.bg-matcha      { background: radial-gradient(ellipse at 50% 60%, #507040 0%, #203010 100%); }
+
+.product-orb {
+  width: 110px; height: 110px;
+  border-radius: 50%;
+  position: relative;
+  transition: transform 0.5s var(--ease-out-expo);
+  box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+}
+
+.product-card:hover .product-orb {
+  transform: scale(1.1) translateY(-6px);
+}
+
+.orb-strawberry { background: radial-gradient(ellipse at 33% 30%, #ff8070, #d42010 55%, #7a0c08); box-shadow: 0 16px 40px rgba(200,50,30,0.6), inset -10px -10px 25px rgba(0,0,0,0.35); }
+.orb-blueberry  { background: radial-gradient(ellipse at 33% 30%, #a090e0, #5030a0 55%, #200870); box-shadow: 0 16px 40px rgba(80,50,160,0.6), inset -10px -10px 25px rgba(0,0,0,0.35); }
+.orb-mango      { background: radial-gradient(ellipse at 33% 30%, #ffd060, #f09020 55%, #904000); box-shadow: 0 16px 40px rgba(230,130,20,0.6), inset -10px -10px 25px rgba(0,0,0,0.35); }
+.orb-peach      { background: radial-gradient(ellipse at 33% 30%, #ffa080, #d06040 55%, #7a3020); box-shadow: 0 16px 40px rgba(200,90,50,0.6), inset -10px -10px 25px rgba(0,0,0,0.35); }
+.orb-vanilla    { background: radial-gradient(ellipse at 33% 30%, #ffe8a0, #d0a040 55%, #806000); box-shadow: 0 16px 40px rgba(200,160,50,0.6), inset -10px -10px 25px rgba(0,0,0,0.35); }
+.orb-coconut    { background: radial-gradient(ellipse at 33% 30%, #e0e0e8, #a0a0b0 55%, #505060); box-shadow: 0 16px 40px rgba(150,150,170,0.6), inset -10px -10px 25px rgba(0,0,0,0.35); }
+.orb-passion    { background: radial-gradient(ellipse at 33% 30%, #ff90c0, #c84080 55%, #601030); box-shadow: 0 16px 40px rgba(200,60,120,0.6), inset -10px -10px 25px rgba(0,0,0,0.35); }
+.orb-matcha     { background: radial-gradient(ellipse at 33% 30%, #90d080, #507040 55%, #203010); box-shadow: 0 16px 40px rgba(80,110,60,0.6), inset -10px -10px 25px rgba(0,0,0,0.35); }
+
+/* Universal orb highlight */
+.product-orb::before {
+  content: '';
+  position: absolute;
+  top: 15%; left: 18%;
+  width: 32%; height: 22%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255,255,255,0.35), transparent 70%);
+  transform: rotate(-20deg);
+}
+
+/* Mini yogurt cap on orb */
+.product-orb::after {
+  content: '';
+  position: absolute;
+  top: -8px; left: 50%;
+  transform: translateX(-50%);
+  width: 36px; height: 18px;
+  background: radial-gradient(ellipse at 50% 30%, #ffffff, var(--col-yogurt) 60%, var(--col-yogurt-2));
+  border-radius: 50% 50% 40% 40% / 60% 60% 40% 40%;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+.product-card-body {
+  padding: 24px;
+}
+
+.product-card-name {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 400;
+  color: var(--col-white);
+  margin-bottom: 6px;
+}
+
+.product-card-desc {
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.4);
+  line-height: 1.5;
+  margin-bottom: 16px;
+}
+
+.product-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.product-card-price {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 600;
+  color: var(--col-white);
+}
+
+.product-card-price-old {
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.3);
+  text-decoration: line-through;
+  margin-left: 8px;
+}
+
+.product-stars {
+  display: flex;
+  gap: 3px;
+}
+
+.star { color: var(--col-gold); font-size: 0.75rem; }
+.star.half { opacity: 0.5; }
+
+.product-card-footer {
+  display: flex;
+  gap: 10px;
+}
+
+.btn-add-cart {
+  flex: 1;
+  padding: 12px;
+  background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: var(--radius-sm);
+  color: var(--col-white);
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  transition: all 0.3s ease;
+}
+
+.btn-add-cart:hover {
+  background: var(--col-accent);
+  border-color: var(--col-accent);
+}
+
+.btn-wishlist {
+  width: 44px; height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: var(--radius-sm);
+  color: rgba(255,255,255,0.4);
+  font-size: 1.1rem;
+  transition: all 0.3s ease;
+}
+
+.btn-wishlist:hover {
+  border-color: rgba(255,100,100,0.5);
+  color: rgba(255,100,100,0.8);
+}
+
+/* ============================================================
+   SECTION: FULL-WIDTH FEATURE BANNER
+   ============================================================ */
+
+.section-banner {
+  position: relative;
+  min-height: 70vh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background: var(--col-deep);
+}
+
+.banner-bg {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 100% 80% at 80% 50%, var(--col-primary) 0%, var(--col-deep) 60%);
+  z-index: 0;
+}
+
+.banner-shapes {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.banner-shape {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.08;
+}
+
+.banner-shape-1 {
+  width: 600px; height: 600px;
+  background: var(--col-warm);
+  top: -200px; right: -100px;
+}
+
+.banner-shape-2 {
+  width: 300px; height: 300px;
+  background: var(--col-white);
+  bottom: -100px; left: 20%;
+}
+
+.banner-shape-3 {
+  width: 150px; height: 150px;
+  background: var(--col-gold);
+  top: 30%; right: 25%;
+}
+
+.banner-content {
+  position: relative;
+  z-index: 2;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  padding: var(--section-pad) var(--gutter);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+  width: 100%;
+}
+
+
+.banner-tagline {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 5.5vw, 6rem);
+  font-weight: 300;
+  line-height: 1.05;
+  color: var(--col-white);
+  margin-bottom: 32px;
+}
+.banner-tagline em { font-style: italic; color: var(--col-warm); }
+.banner-tagline strong { font-weight: 700; }
+
+.banner-body {
+  font-size: 1rem;
+  color: rgba(255,255,255,0.6);
+  line-height: 1.8;
+  margin-bottom: 40px;
+}
+
+.banner-right {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.banner-feat-item {
+  display: flex;
+  gap: 20px;
+  align-items: flex-start;
+  padding: 24px;
+  background: rgba(255,255,255,0.05);
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius-md);
+  transition: background 0.3s ease;
+}
+
+.banner-feat-item:hover {
+  background: rgba(255,255,255,0.09);
+}
+
+.banner-feat-num {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--col-accent);
+  line-height: 1;
+  flex-shrink: 0;
+  min-width: 60px;
+}
+
+.banner-feat-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--col-white);
+  margin-bottom: 6px;
+}
+
+.banner-feat-desc {
+  font-size: 0.85rem;
+  color: rgba(255,255,255,0.45);
+  line-height: 1.6;
+}
+
+/* ============================================================
+   SECTION: PROCESS / HOW IT'S MADE
+   ============================================================ */
+
+.section-process {
+  padding: var(--section-pad) var(--gutter);
+  background: linear-gradient(to bottom, #2a0302, #1a0201);
+  position: relative;
+}
+
+.process-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+}
+
+.process-header {
+  text-align: center;
+  margin-bottom: 80px;
+}
+
+.process-steps {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 0;
+  position: relative;
+}
+
+/* Connecting line */
+.process-steps::before {
+  content: '';
+  position: absolute;
+  top: 50px;
+  left: calc(10% + 25px);
+  right: calc(10% + 25px);
+  height: 1px;
+  background: linear-gradient(to right,
+    transparent,
+    rgba(255,255,255,0.15) 10%,
+    rgba(255,255,255,0.15) 90%,
+    transparent
+  );
+  z-index: 0;
+}
+
+.process-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  text-align: center;
+  padding: 0 16px;
+  position: relative;
+  z-index: 1;
+}
+
+.process-step-icon {
+  width: 100px; height: 100px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  transition: background 0.3s ease, border-color 0.3s ease, transform 0.4s var(--ease-bounce);
+  cursor: none;
+}
+
+.process-step:hover .process-step-icon {
+  background: rgba(196,21,14,0.15);
+  border-color: rgba(196,21,14,0.4);
+  transform: scale(1.1);
+}
+
+.process-step-num {
+  position: absolute;
+  top: -8px; right: calc(50% - 50px);
+  width: 22px; height: 22px;
+  background: var(--col-accent);
+  border-radius: 50%;
+  font-size: 0.6rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--col-white);
+}
+
+.process-step-title {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--col-white);
+  margin-bottom: 6px;
+}
+
+.process-step-desc {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.4);
+  line-height: 1.6;
+}
+
+/* ============================================================
+   SECTION: INGREDIENTS SHOWCASE
+   ============================================================ */
+
+.section-ingredients {
+  padding: var(--section-pad) var(--gutter);
+  background: var(--col-darkest);
+  overflow: hidden;
+}
+
+.ingredients-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+}
+
+.ingredients-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 60px;
+  align-items: center;
+  margin-bottom: 80px;
+}
+
+.ingredients-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+}
+
+.ingredient-tile {
+  aspect-ratio: 1;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 30px;
+  position: relative;
+  overflow: hidden;
+  cursor: none;
+  transition: background 0.35s ease;
+}
+
+.ingredient-tile:hover {
+  background: rgba(255,255,255,0.07);
+  z-index: 1;
+}
+
+.ingredient-tile-bg {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.ingredient-tile:hover .ingredient-tile-bg {
+  opacity: 1;
+}
+
+.ingredient-visual {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  position: relative;
+  transition: transform 0.4s var(--ease-bounce);
+}
+
+.ingredient-tile:hover .ingredient-visual {
+  transform: scale(1.15) translateY(-4px);
+}
+
+.ingredient-name {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 400;
+  color: var(--col-white);
+  text-align: center;
+}
+
+.ingredient-origin {
+  font-size: 0.68rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  text-align: center;
+}
+
+/* ============================================================
+   SECTION: TESTIMONIALS
+   ============================================================ */
+
+.section-reviews {
+  padding: var(--section-pad) var(--gutter);
+  background: linear-gradient(to bottom, #1a0201, #0d0101);
+  position: relative;
+  overflow: hidden;
+}
+
+.reviews-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+}
+
+.reviews-header {
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.reviews-summary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 40px;
+  margin-bottom: 60px;
+  flex-wrap: wrap;
+}
+
+.reviews-avg {
+  text-align: center;
+}
+
+.reviews-avg-num {
+  font-family: var(--font-display);
+  font-size: 5rem;
+  font-weight: 700;
+  color: var(--col-white);
+  line-height: 1;
+}
+
+.reviews-avg-stars {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0;
+  justify-content: center;
+}
+
+.reviews-avg-stars .star { font-size: 1.2rem; }
+
+.reviews-avg-count {
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 1px;
+}
+
+.reviews-divider {
+  width: 1px;
+  height: 80px;
+  background: rgba(255,255,255,0.1);
+}
+
+.reviews-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 200px;
+}
+
+.breakdown-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.5);
+}
+
+.breakdown-bar-wrap {
+  flex: 1;
+  height: 4px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.breakdown-bar {
+  height: 100%;
+  background: var(--col-gold);
+  border-radius: 2px;
+}
+
+/* Reviews grid */
+.reviews-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+}
+
+.review-card {
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  transition: transform 0.4s var(--ease-out-expo), border-color 0.3s ease;
+  cursor: none;
+}
+
+.review-card:hover {
+  transform: translateY(-6px);
+  border-color: rgba(255,255,255,0.15);
+}
+
+.review-card-stars {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+}
+
+.review-card-text {
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.65);
+  line-height: 1.75;
+  margin-bottom: 24px;
+  font-style: italic;
+}
+
+.review-card-text::before {
+  content: '"';
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--col-accent);
+  line-height: 0;
+  vertical-align: -0.6em;
+  margin-right: 4px;
+}
+
+.review-card-author {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.review-avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--col-white);
+  flex-shrink: 0;
+}
+
+.review-author-name {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--col-white);
+}
+
+.review-author-loc {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.35);
+}
+
+.review-verified {
+  margin-left: auto;
+  font-size: 0.62rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #4caf80;
+  background: rgba(76,175,128,0.1);
+  padding: 3px 8px;
+  border-radius: var(--radius-full);
+}
+
+/* ============================================================
+   SECTION: SUSTAINABILITY
+   ============================================================ */
+
+.section-sustain {
+  padding: var(--section-pad) var(--gutter);
+  background: linear-gradient(135deg, #0a1a08 0%, #0d0101 50%, #0a1010 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.sustain-bg-circle {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.04;
+  pointer-events: none;
+}
+
+.sustain-bg-circle:nth-child(1) {
+  width: 600px; height: 600px;
+  background: #40c040;
+  top: -200px; left: -100px;
+}
+
+.sustain-bg-circle:nth-child(2) {
+  width: 400px; height: 400px;
+  background: #40c0a0;
+  bottom: -100px; right: -100px;
+}
+
+.sustain-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.sustain-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: center;
+}
+
+.sc-1 {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sustain-metrics {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  margin-top: 40px;
+}
+
+.sustain-metric {
+  padding: 24px;
+  background: rgba(64,192,80,0.06);
+  border: 1px solid rgba(64,192,80,0.12);
+  border-radius: var(--radius-md);
+}
+
+.sustain-metric-num {
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: #80e090;
+  line-height: 1;
+  margin-bottom: 6px;
+}
+
+.sustain-metric-label {
+  font-size: 0.8rem;
+  color: rgba(255,255,255,0.45);
+  line-height: 1.5;
+}
+
+
+
+.sustain-commitments {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sustain-item {
+  display: flex;
+  gap: 20px;
+  padding: 24px;
+  background: rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.06);
+  border-radius: var(--radius-md);
+  transition: background 0.3s ease;
+}
+
+.sustain-item:hover {
+  background: rgba(64,192,80,0.04);
+  border-color: rgba(64,192,80,0.12);
+}
+
+.sustain-icon {
+  font-size: 2rem;
+  flex-shrink: 0;
+}
+
+.sustain-item-title {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--col-white);
+  margin-bottom: 6px;
+}
+
+.sustain-item-desc {
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.45);
+  line-height: 1.6;
+}
+
+/* ============================================================
+   SECTION: NEWSLETTER / CTA BANNER
+   ============================================================ */
+
+.section-newsletter {
+  padding: var(--section-pad) var(--gutter);
+  background: var(--col-accent);
+  position: relative;
+  overflow: hidden;
+  text-align: center;
+}
+
+.newsletter-bg-word {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display);
+  font-size: clamp(6rem, 20vw, 22rem);
+  font-weight: 900;
+  color: rgba(255,255,255,0.05);
+  white-space: nowrap;
+  pointer-events: none;
+  letter-spacing: -0.02em;
+  user-select: none;
+}
+
+.newsletter-inner {
+  position: relative;
+  z-index: 1;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.newsletter-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5vw, 4.5rem);
+  font-weight: 300;
+  color: var(--col-white);
+  margin-bottom: 16px;
+  line-height: 1.1;
+}
+
+.newsletter-title em { font-style: italic; }
+
+.newsletter-desc {
+  font-size: 1rem;
+  color: rgba(255,255,255,0.75);
+  margin-bottom: 40px;
+  line-height: 1.6;
+}
+
+.newsletter-form {
+  display: flex;
+  gap: 12px;
+  max-width: 480px;
+  margin: 0 auto 20px;
+}
+
+.newsletter-input {
+  flex: 1;
+  padding: 16px 20px;
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.3);
+  border-radius: var(--radius-sm);
+  color: var(--col-white);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 300;
+  outline: none;
+  transition: background 0.3s ease, border-color 0.3s ease;
+  cursor: none;
+}
+
+.newsletter-input::placeholder { color: rgba(255,255,255,0.5); }
+
+.newsletter-input:focus {
+  background: rgba(255,255,255,0.2);
+  border-color: rgba(255,255,255,0.6);
+}
+
+.newsletter-btn {
+  padding: 16px 28px;
+  background: var(--col-white);
+  color: var(--col-accent);
+  font-family: var(--font-body);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border-radius: var(--radius-sm);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.newsletter-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 32px rgba(0,0,0,0.25);
+}
+
+.newsletter-privacy {
+  font-size: 0.72rem;
+  color: rgba(255,255,255,0.45);
+  letter-spacing: 0.5px;
+}
+
+/* ============================================================
+   SECTION: INSTAGRAM GRID
+   ============================================================ */
+
+.section-social {
+  padding: var(--section-pad) var(--gutter);
+  background: var(--col-darkest);
+}
+
+.social-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+}
+
+.social-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 40px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.social-handle {
+  font-family: var(--font-display);
+  font-size: 1.8rem;
+  font-weight: 300;
+  color: var(--col-white);
+}
+
+.social-handle span { color: var(--col-accent); }
+
+.social-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.social-cell {
+  aspect-ratio: 1;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.06);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+  cursor: none;
+  transition: transform 0.3s ease;
+}
+
+.social-cell:hover { transform: scale(0.97); z-index: 1; }
+
+.social-cell-inner {
+  width: 100%; height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.5rem;
+  transition: transform 0.4s var(--ease-bounce);
+}
+
+.social-cell:hover .social-cell-inner {
+  transform: scale(1.2);
+}
+
+.social-cell-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(196,21,14,0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.social-cell:hover .social-cell-overlay { opacity: 1; }
+
+.social-cell-overlay span {
+  font-size: 0.7rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* Each cell bg */
+.sc-1  { background: radial-gradient(ellipse at 40% 40%, #d42010, #5a0805); }
+.sc-2  { background: radial-gradient(ellipse at 40% 40%, #5030a0, #100030); }
+.sc-3  { background: radial-gradient(ellipse at 40% 40%, #e08010, #502000); }
+.sc-4  { background: radial-gradient(ellipse at 40% 40%, #d06040, #501000); }
+.sc-5  { background: radial-gradient(ellipse at 40% 40%, #c84080, #400010); }
+.sc-6  { background: radial-gradient(ellipse at 40% 40%, #507040, #101a08); }
+.sc-7  { background: radial-gradient(ellipse at 40% 40%, #8060d0, #200060); }
+.sc-8  { background: radial-gradient(ellipse at 40% 40%, #c0a040, #504000); }
+.sc-9  { background: radial-gradient(ellipse at 40% 40%, #d42010, #5a0805); }
+.sc-10 { background: radial-gradient(ellipse at 40% 40%, #3080d0, #081030); }
+.sc-11 { background: radial-gradient(ellipse at 40% 40%, #80d0a0, #104020); }
+.sc-12 { background: radial-gradient(ellipse at 40% 40%, #d08060, #502010); }
+
+/* ============================================================
+   SECTION: FAQ ACCORDION
+   ============================================================ */
+
+.section-faq {
+  padding: var(--section-pad) var(--gutter);
+  background: linear-gradient(to bottom, #1a0201, #0d0101);
+}
+
+.faq-inner {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.faq-header {
+  text-align: center;
+  margin-bottom: 60px;
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border: 1px solid rgba(255,255,255,0.08);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.faq-item {
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.faq-item:last-child { border-bottom: none; }
+
+.faq-question {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 24px 28px;
+  font-family: var(--font-body);
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--col-white);
+  text-align: left;
+  gap: 20px;
+  background: transparent;
+  transition: background 0.3s ease;
+}
+
+.faq-question:hover { background: rgba(255,255,255,0.03); }
+
+.faq-item.active .faq-question {
+  background: rgba(196,21,14,0.08);
+  color: var(--col-warm);
+}
+
+.faq-icon {
+  width: 28px; height: 28px;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 1rem;
+  line-height: 1;
+  transition: transform 0.4s var(--ease-out-expo), background 0.3s ease, border-color 0.3s ease;
+}
+
+.faq-item.active .faq-icon {
+  transform: rotate(45deg);
+  background: var(--col-accent);
+  border-color: var(--col-accent);
+}
+
+.faq-answer {
+  overflow: hidden;
+  max-height: 0;
+  transition: max-height 0.5s var(--ease-in-out);
+}
+
+.faq-item.active .faq-answer {
+  max-height: 300px;
+}
+
+.faq-answer-inner {
+  padding: 0 28px 24px;
+  font-size: 0.92rem;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.8;
+}
+
+/* ============================================================
+   SECTION: BRAND STORY VIDEO PLACEHOLDER
+   ============================================================ */
+
+.section-story {
+  position: relative;
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #0d0101;
+  cursor: none;
+}
+
+.story-bg {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 30% 50%, rgba(196,21,14,0.15) 0%, transparent 60%),
+    radial-gradient(ellipse at 70% 50%, rgba(122,12,8,0.1) 0%, transparent 60%);
+  z-index: 0;
+}
+
+.story-content {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: var(--section-pad) var(--gutter);
+  max-width: 700px;
+}
+
+.story-play-btn {
+  width: 100px; height: 100px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 40px;
+  font-size: 2.5rem;
+  color: var(--col-white);
+  transition: border-color 0.3s ease, background 0.3s ease, transform 0.4s var(--ease-bounce);
+  cursor: none;
+  background: rgba(255,255,255,0.05);
+}
+
+.story-play-btn:hover {
+  border-color: var(--col-accent);
+  background: rgba(196,21,14,0.15);
+  transform: scale(1.08);
+}
+
+.story-title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 300;
+  line-height: 1.2;
+  margin-bottom: 20px;
+}
+
+.story-body {
+  font-size: 0.95rem;
+  color: rgba(255,255,255,0.55);
+  line-height: 1.8;
+}
+
+/* ============================================================
+   SECTION: AWARDS / CERTIFICATIONS
+   ============================================================ */
+
+.section-awards {
+  padding: 60px var(--gutter);
+  background: rgba(255,255,255,0.015);
+  border-top: 1px solid rgba(255,255,255,0.06);
+  border-bottom: 1px solid rgba(255,255,255,0.06);
+}
+
+.awards-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 60px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.awards-label {
+  font-size: 0.68rem;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.3);
+  white-space: nowrap;
+}
+
+.awards-divider {
+  width: 1px; height: 40px;
+  background: rgba(255,255,255,0.1);
+}
+
+.award-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  opacity: 0.45;
+  transition: opacity 0.3s ease;
+  cursor: none;
+}
+
+.award-item:hover { opacity: 0.8; }
+
+.award-icon { font-size: 1.8rem; }
+
+.award-name {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--col-white);
+  line-height: 1.3;
+}
+
+.award-year {
+  font-size: 0.62rem;
+  color: rgba(255,255,255,0.4);
+  letter-spacing: 1px;
+}
+
+/* ============================================================
+   SECTION: CONTACT / STORE LOCATOR
+   ============================================================ */
+
+.section-contact {
+  padding: var(--section-pad) var(--gutter);
+  background: var(--col-darkest);
+}
+
+.contact-inner {
+  max-width: var(--max-w);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 80px;
+  align-items: start;
+}
+
+contact-header {
+  grid-column: 1 / -1;
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 40px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.form-label {
+  font-size: 0.72rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+  font-weight: 500;
+}
+
+.form-input,
+.form-textarea,
+.form-select {
+  padding: 14px 18px;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: var(--radius-sm);
+  color: var(--col-white);
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  font-weight: 300;
+  outline: none;
+  transition: background 0.3s ease, border-color 0.3s ease;
+  cursor: none;
+  width: 100%;
+}
+
+.form-input::placeholder,
+.form-textarea::placeholder { color: rgba(255,255,255,0.25); }
+
+.form-input:focus,
+.form-textarea:focus,
+.form-select:focus {
+  background: rgba(255,255,255,0.07);
+  border-color: rgba(196,21,14,0.5);
+}
+
+.form-textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+.form-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='rgba(255,255,255,0.3)' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  padding-right: 40px;
+}
+
+.form-select option { background: var(--col-darkest); }
+
+.form-submit {
+  padding: 16px 32px;
+  background: var(--col-accent);
+  color: var(--col-white);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border-radius: var(--radius-sm);
+  align-self: flex-start;
+  transition: background 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.form-submit:hover {
+  background: var(--col-primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-red);
+}
+
+/* Contact info blocks */
+
+.contact-info-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 40px;
+}
+
+.contact-info-block {
+  padding: 24px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: var(--radius-md);
+  display: flex;
+  gap: 18px;
+  align-items: flex-start;
+  transition: background 0.3s ease;
+}
+
+.contact-info-block:hover {
+  background: rgba(255,255,255,0.06);
+}
+
+.contact-info-icon {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.contact-info-label {
+  font-size: 0.68rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.35);
+  margin-bottom: 6px;
+}
+
+.contact-info-value {
+  font-size: 0.95rem;
+  color: var(--col-white);
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+/* Map placeholder */
+.contact-map {
+  margin-top: 24px;
+  height: 220px;
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(196,21,14,0.1) 0%, transparent 70%),
+    rgba(255,255,255,0.02);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: var(--radius-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.map-grid-lines {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.04) 1px, transparent 1px);
+  background-size: 30px 30px;
+}
+
+.map-pin {
+  position: relative;
+  z-index: 1;
+  width: 40px; height: 40px;
+  background: var(--col-accent);
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 24px rgba(196,21,14,0.5);
+  animation: pinBounce 2s ease-in-out infinite;
+}
+
+.map-pin::after {
+  content: '📍';
+  transform: rotate(45deg);
+  font-size: 1.1rem;
+}
+
+@keyframes pinBounce {
+  0%, 100% { transform: rotate(-45deg) translateY(0); }
+  50%       { transform: rotate(-45deg) translateY(-8px); }
+}
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+
+.footer {
+  background: var(--col-darkest);
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+
+.footer-top {
+  padding: 80px var(--gutter) 60px;
+  max-width: var(--max-w);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 1fr;
+  gap: 60px;
+}
+
+.footer-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.footer-logo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.footer-logo-mark {
+  width: 48px; height: 48px;
+  border: 1.5px solid rgba(255,255,255,0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 600;
+}
+
+.footer-logo-text {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+}
+
+.footer-tagline {
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.4);
+  line-height: 1.7;
+  margin-bottom: 28px;
+  max-width: 280px;
+}
+
+.footer-social {
+  display: flex;
+  gap: 12px;
+}
+
+.footer-social-btn {
+  width: 40px; height: 40px;
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1rem;
+  color: rgba(255,255,255,0.5);
+  transition: border-color 0.3s ease, color 0.3s ease, background 0.3s ease;
+}
+
+.footer-social-btn:hover {
+  border-color: var(--col-accent);
+  color: var(--col-white);
+  background: rgba(196,21,14,0.15);
+}
+
+.footer-col-title {
+  font-size: 0.72rem;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.4);
+  font-weight: 500;
+  margin-bottom: 20px;
+}
+
+.footer-links {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.footer-link {
+  font-size: 0.9rem;
+  color: rgba(255,255,255,0.55);
+  transition: color 0.3s ease;
+  position: relative;
+  display: inline-flex;
+}
+
+.footer-link:hover { color: var(--col-white); }
+
+.footer-bottom {
+  border-top: 1px solid rgba(255,255,255,0.06);
+  padding: 24px var(--gutter);
+  max-width: var(--max-w);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.footer-copy {
+  font-size: 0.78rem;
+  color: rgba(255,255,255,0.25);
+  letter-spacing: 0.5px;
+}
+
+.footer-legal {
+  display: flex;
+  gap: 24px;
+}
+
+.footer-legal-link {
+  font-size: 0.75rem;
+  color: rgba(255,255,255,0.25);
+  transition: color 0.3s ease;
+}
+
+.footer-legal-link:hover { color: rgba(255,255,255,0.6); }
+
+/* ============================================================
+   REVEAL ANIMATIONS (Intersection Observer)
+   ============================================================ */
+
+.reveal {
+  opacity: 0;
+  transform: translateY(48px);
+  transition:
+    opacity 0.9s var(--ease-out-expo),
+    transform 0.9s var(--ease-out-expo);
+}
+
+.reveal.revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-left {
+  opacity: 0;
+  transform: translateX(-48px);
+  transition:
+    opacity 0.9s var(--ease-out-expo),
+    transform 0.9s var(--ease-out-expo);
+}
+
+.reveal-left.revealed {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.reveal-right {
+  opacity: 0;
+  transform: translateX(48px);
+  transition:
+    opacity 0.9s var(--ease-out-expo),
+    transform 0.9s var(--ease-out-expo);
+}
+
+.reveal-right.revealed {
+  opacity: 1;
+  transform: translateX(0);
+}
+
+.reveal-scale {
+  opacity: 0;
+  transform: scale(0.9);
+  transition:
+    opacity 0.8s var(--ease-out-expo),
+    transform 0.8s var(--ease-out-expo);
+}
+
+.reveal-scale.revealed {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Stagger delays */
+.delay-1 { transition-delay: 0.1s; }
+.delay-2 { transition-delay: 0.2s; }
+.delay-3 { transition-delay: 0.3s; }
+.delay-4 { transition-delay: 0.4s; }
+.delay-5 { transition-delay: 0.5s; }
+.delay-6 { transition-delay: 0.6s; }
+
+/* ============================================================
+   CART SIDEBAR
+   ============================================================ */
+
+.cart-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.6);
+  z-index: calc(var(--z-modal) - 1);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+  backdrop-filter: blur(4px);
+}
+
+.cart-overlay.active {
+  opacity: 1;
+  visibility: visible;
+}
+
+.cart-sidebar {
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  width: min(400px, 100vw);
+  background: #1a0201;
+  border-left: 1px solid rgba(255,255,255,0.08);
+  z-index: var(--z-modal);
+  transform: translateX(100%);
+  transition: transform 0.5s var(--ease-out-expo);
+  display: flex;
+  flex-direction: column;
+}
+
+.cart-sidebar.active {
+  transform: translateX(0);
+}
+
+.cart-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 28px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
+
+.cart-sidebar-title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+
+.cart-close-btn {
+  width: 36px; height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 50%;
+  color: rgba(255,255,255,0.6);
+  font-size: 1.2rem;
+  transition: border-color 0.3s ease, color 0.3s ease;
+}
+
+.cart-close-btn:hover {
+  border-color: rgba(255,255,255,0.4);
+  color: var(--col-white);
+}
+
+.cart-items {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,0.1) transparent;
+}
+
+.cart-item {
+  display: flex;
+  gap: 16px;
+  padding: 16px;
+  background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: var(--radius-md);
+  align-items: center;
+}
+
+.cart-item-visual {
+  width: 52px; height: 52px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.cart-item-info { flex: 1; }
+
+.cart-item-name {
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--col-white);
+  margin-bottom: 4px;
+}
+
+.cart-item-price {
+  font-size: 0.82rem;
+  color: rgba(255,255,255,0.5);
+}
+
+.cart-item-qty {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.cart-qty-btn {
+  width: 28px; height: 28px;
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255,255,255,0.6);
+  font-size: 0.9rem;
+  transition: all 0.2s ease;
+}
+
+.cart-qty-btn:hover {
+  border-color: rgba(255,255,255,0.4);
+  color: var(--col-white);
+}
+
+.cart-qty-num {
+  font-size: 0.9rem;
+  font-weight: 600;
+  min-width: 20px;
+  text-align: center;
+}
+
+.cart-sidebar-footer {
+  padding: 24px 28px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.cart-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cart-total-label {
+  font-size: 0.8rem;
+  letter-spacing: 1px;
+  color: rgba(255,255,255,0.5);
+  text-transform: uppercase;
+}
+
+.cart-total-price {
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  font-weight: 600;
+  color: var(--col-white);
+}
+
+.cart-checkout-btn {
+  width: 100%;
+  padding: 18px;
+  background: var(--col-accent);
+  color: var(--col-white);
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  border-radius: var(--radius-sm);
+  transition: background 0.3s ease, transform 0.3s ease;
+}
+
+.cart-checkout-btn:hover {
+  background: var(--col-primary);
+  transform: translateY(-2px);
+}
+
+/* ============================================================
+   TOAST NOTIFICATION
+   ============================================================ */
+
+.toast-wrap {
+  position: fixed;
+  bottom: 32px;
+  right: 32px;
+  z-index: var(--z-modal);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.toast {
+  background: rgba(30,2,1,0.95);
+  border: 1px solid rgba(255,255,255,0.12);
+  border-radius: var(--radius-md);
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 280px;
+  max-width: 360px;
+  backdrop-filter: blur(12px);
+  transform: translateX(120%);
+  opacity: 0;
+  transition: transform 0.5s var(--ease-out-expo), opacity 0.4s ease;
+  pointer-events: all;
+}
+
+.toast.show {
+  transform: translateX(0);
+  opacity: 1;
+}
+
+.toast-icon { font-size: 1.2rem; flex-shrink: 0; }
+
+.toast-msg {
+  font-size: 0.85rem;
+  color: var(--col-white);
+  line-height: 1.4;
+}
+
+.toast-close {
+  margin-left: auto;
+  width: 24px; height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255,255,255,0.4);
+  font-size: 0.9rem;
+  flex-shrink: 0;
+  transition: color 0.2s;
+}
+
+.toast-close:hover { color: var(--col-white); }
+
+/* ============================================================
+   BACK TO TOP
+   ============================================================ */
+
+.back-to-top {
+  position: fixed;
+  bottom: 32px;
+  left: 32px;
+  width: 48px; height: 48px;
+  background: rgba(30,2,1,0.85);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.1rem;
+  color: rgba(255,255,255,0.7);
+  z-index: var(--z-floating);
+  transform: translateY(20px);
+  opacity: 0;
+  transition: transform 0.4s var(--ease-out-expo), opacity 0.4s ease, color 0.3s, border-color 0.3s;
+  backdrop-filter: blur(8px);
+  cursor: none;
+}
+
+.back-to-top.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.back-to-top:hover {
+  color: var(--col-white);
+  border-color: rgba(255,255,255,0.4);
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+
+@media (max-width: 1200px) {
+  .products-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .footer-top {
+    grid-template-columns: 1fr 1fr;
+    gap: 40px;
+  }
+}
+
+@media (max-width: 900px) {
+  .nav-links,
+  .nav-cta { display: none; }
+
+  .hamburger { display: flex; }
+
+  .hero-content {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .hero-right {
+    display: none;
+  }
+
+  .hero-actions { justify-content: center; }
+  .hero-stats   { justify-content: center; }
+  .hero-desc    { margin: 0 auto; }
+
+  .about-inner,
+  .banner-content,
+  .sustain-grid,
+  .contact-inner {
+    grid-template-columns: 1fr;
+    gap: 50px;
+  }
+
+  .about-image-grid {
+    display: none;
+  }
+
+  .ingredients-header {
+    grid-template-columns: 1fr;
+  }
+
+  .products-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .reviews-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .process-steps {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 40px;
+  }
+
+  .process-steps::before { display: none; }
+
+  .social-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .footer-top {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+
+  .hero-side-label { display: none; }
+}
+
+@media (max-width: 600px) {
+  :root {
+    --section-pad: 60px;
+    --gutter: 20px;
+  }
+
+  .products-grid       { grid-template-columns: 1fr; }
+  .process-steps       { grid-template-columns: 1fr; }
+  .social-grid         { grid-template-columns: repeat(2, 1fr); }
+  .form-row            { grid-template-columns: 1fr; }
+  .newsletter-form     { flex-direction: column; }
+  .sustain-metrics     { grid-template-columns: 1fr; }
+  .reviews-divider     { display: none; }
+
+  .hero-float-label { display: none; }
+  .back-to-top { bottom: 16px; left: 16px; }
+  .toast-wrap  { bottom: 16px; right: 16px; left: 16px; }
+}
+
+/* ============================================================
+   UTILITY CLASSES
+   ============================================================ */
+
+.text-accent  { color: var(--col-accent); }
+.text-warm    { color: var(--col-warm); }
+.text-muted   { color: rgba(255,255,255,0.45); }
+.text-center  { text-align: center; }
+.mt-0  { margin-top: 0; }
+.mb-0  { margin-bottom: 0; }
+.hidden { display: none; }
+
+</style>
+</head>
+<body>
+
+<!-- ============================================================
+     PAGE LOADER
+     ============================================================ -->
+<div class="loader" id="loader">
+  <div class="loader-logo">YŌGRT</div>
+  <div class="loader-bar-wrap">
+    <div class="loader-bar"></div>
+  </div>
+  <div class="loader-percent" id="loader-percent">0%</div>
+</div>
+
+<!-- ============================================================
+     CURSOR
+     ============================================================ -->
+<div class="cursor-dot"  id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ============================================================
+     SCROLL PROGRESS
+     ============================================================ -->
+<div class="scroll-progress" id="scrollProgress"></div>
+
+<!-- ============================================================
+     BACK TO TOP
+     ============================================================ -->
+<button class="back-to-top" id="backToTop" aria-label="Back to top">↑</button>
+
+<!-- ============================================================
+     TOAST CONTAINER
+     ============================================================ -->
+<div class="toast-wrap" id="toastWrap"></div>
+
+<!-- ============================================================
+     CART OVERLAY + SIDEBAR
+     ============================================================ -->
+<div class="cart-overlay" id="cartOverlay"></div>
+<aside class="cart-sidebar" id="cartSidebar">
+  <div class="cart-sidebar-header">
+    <h2 class="cart-sidebar-title">Your Cart</h2>
+    <button class="cart-close-btn" id="cartClose">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <!-- Items added dynamically -->
+  </div>
+  <div class="cart-sidebar-footer">
+    <div class="cart-total-row">
+      <span class="cart-total-label">Total</span>
+      <span class="cart-total-price" id="cartTotal">$0.00</span>
+    </div>
+    <button class="cart-checkout-btn">Proceed to Checkout</button>
+  </div>
+</aside>
+
+<!-- ============================================================
+     MOBILE MENU
+     ============================================================ -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#" class="mobile-menu-link">Home</a>
+  <a href="#products" class="mobile-menu-link">Shop</a>
+  <a href="#about" class="mobile-menu-link">About</a>
+  <a href="#process" class="mobile-menu-link">Process</a>
+  <a href="#contact" class="mobile-menu-link">Contact</a>
+</div>
+
+<!-- ============================================================
+     NAVIGATION
+     ============================================================ -->
+<nav class="nav" id="mainNav">
+  <div class="nav-inner">
+    <a href="#" class="nav-logo">
+      <div class="nav-logo-mark">Y</div>
+      <span class="nav-logo-text">YŌGRT</span>
+    </a>
+
+    <ul class="nav-links">
+      <li><a href="#" class="nav-link">Home</a></li>
+      <li><a href="#products" class="nav-link">Shop</a></li>
+      <li><a href="#about" class="nav-link">About</a></li>
+      <li><a href="#process" class="nav-link">Process</a></li>
+      <li><a href="#reviews" class="nav-link">Reviews</a></li>
+      <li><a href="#contact" class="nav-link">Contact</a></li>
+    </ul>
+
+    <div class="nav-cta">
+      <button class="nav-cart-btn" id="navCartBtn" aria-label="Open cart">
+        🛒
+        <span class="nav-cart-count" id="cartCount">0</span>
+      </button>
+      <a href="#products" class="nav-order-btn">Order Now</a>
+    </div>
+
+    <button class="hamburger" id="hamburger" aria-label="Toggle menu">
+      <span class="hamburger-line"></span>
+      <span class="hamburger-line"></span>
+      <span class="hamburger-line"></span>
+    </button>
+  </div>
+</nav>
+
+<!-- ============================================================
+     HERO
+     ============================================================ -->
+<section class="hero" id="hero">
+  <div class="hero-rings">
+    <div class="hero-ring"></div>
+    <div class="hero-ring"></div>
+    <div class="hero-ring"></div>
+    <div class="hero-ring"></div>
+    <div class="hero-ring"></div>
+    <div class="hero-ring"></div>
+  </div>
+
+  <canvas id="hero-canvas"></canvas>
+
+  <div class="hero-side-label left">Scroll Down</div>
+  <div class="hero-side-label right">Premium Quality</div>
+
+  <div class="hero-content">
+    <div class="hero-left">
+      <div class="hero-eyebrow">
+        <span class="hero-eyebrow-line"></span>
+        Est. 2018 · Premium Yogurt
+      </div>
+
+      <h1 class="hero-title">
+        Yogurt<br>
+        <em>Makes</em><br>
+        <span class="hero-title-accent">Life</span><br>
+        Better.
+      </h1>
+
+      <p class="hero-desc">
+        Crafted with the finest ingredients from sustainable farms,
+        our yogurts deliver an unparalleled taste experience — pure,
+        natural, and absolutely delicious.
+      </p>
+
+      <div class="hero-actions">
+        <a href="#products" class="btn-primary">
+          Shop Now
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+        <a href="#story" class="btn-ghost">
+          ▶ Our Story
+        </a>
+      </div>
+
+      <div class="hero-stats">
+        <div class="hero-stat-item">
+          <div class="hero-stat-num">8+</div>
+          <div class="hero-stat-label">Flavors</div>
+        </div>
+        <div class="hero-stat-item">
+          <div class="hero-stat-num">100%</div>
+          <div class="hero-stat-label">Natural</div>
+        </div>
+        <div class="hero-stat-item">
+          <div class="hero-stat-num">50k+</div>
+          <div class="hero-stat-label">Happy Customers</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hero-right">
+      <div class="product-3d">
+        <!-- Yogurt column + drips -->
+        <div class="yogurt-column">
+          <div class="yogurt-col-tube">
+            <div class="yogurt-col-blob">
+              <div class="yogurt-drip-1"></div>
+              <div class="yogurt-drip-2"></div>
+              <div class="yogurt-drip-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Yogurt spill SVG -->
+        <div class="yogurt-spill-wrap">
+          <svg viewBox="0 0 140 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M70 4 C55 4 30 18 18 36 C8 50 12 68 32 74 C50 79 90 79 108 74 C128 68 132 50 122 36 C110 18 85 4 70 4 Z"
+              fill="url(#spill1)" opacity="0.95"/>
+            <ellipse cx="70" cy="10" rx="22" ry="8" fill="url(#spill2)" opacity="0.6"/>
+            <defs>
+              <radialGradient id="spill1" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#ffffff"/>
+                <stop offset="55%" stop-color="#f0ebe3"/>
+                <stop offset="100%" stop-color="#c8bfb0"/>
+              </radialGradient>
+              <radialGradient id="spill2" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.8"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+          </svg>
+        </div>
+
+        <!-- 3D Cherry -->
+        <div class="cherry-3d"></div>
+      </div>
+
+      <!-- Floating labels -->
+      <div class="hero-float-label">
+        <div class="float-label-dot dot-red"></div>
+        <div>
+          <div class="float-label-text">Strawberry</div>
+          <div class="float-label-sub">Most Popular</div>
+        </div>
+      </div>
+
+      <div class="hero-float-label">
+        <div class="float-label-dot dot-purple"></div>
+        <div>
+          <div class="float-label-text">Blueberry</div>
+          <div class="float-label-sub">Fan Favorite</div>
+        </div>
+      </div>
+
+      <div class="hero-float-label">
+        <div class="float-label-dot dot-orange"></div>
+        <div>
+          <div class="float-label-text">Mango</div>
+          <div class="float-label-sub">New Arrival</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-scroll">
+    <div class="hero-scroll-line"></div>
+    <div class="hero-scroll-text">Scroll</div>
+  </div>
+</section>
+
+<!-- ============================================================
+     MARQUEE
+     ============================================================ -->
+<div class="marquee-strip">
+  <div class="marquee-track">
+    <!-- Duplicated for infinite loop -->
+    <div class="marquee-item">100% Natural <span class="marquee-sep"></span></div>
+    <div class="marquee-item">Farm Fresh <span class="marquee-sep"></span></div>
+    <div class="marquee-item">No Preservatives <span class="marquee-sep"></span></div>
+    <div class="marquee-item">Probiotic Rich <span class="marquee-sep"></span></div>
+    <div class="marquee-item">8 Flavors <span class="marquee-sep"></span></div>
+    <div class="marquee-item">Sustainable Farming <span class="marquee-sep"></span></div>
+    <div class="marquee-item">Award Winning <span class="marquee-sep"></span></div>
+    <div class="marquee-item">Free Delivery <span class="marquee-sep"></span></div>
+    <div class="marquee-item">100% Natural <span class="marquee-sep"></span></div>
+    <div class="marquee-item">Farm Fresh <span class="marquee-sep"></span></div>
+    <div class="marquee-item">No Preservatives <span class="marquee-sep"></span></div>
+    <div class="marquee-item">Probiotic Rich <span class="marquee-sep"></span></div>
+    <div class="marquee-item">8 Flavors <span class="marquee-sep"></span></div>
+    <div class="marquee-item">Sustainable Farming <span class="marquee-sep"></span></div>
+    <div class="marquee-item">Award Winning <span class="marquee-sep"></span></div>
+    <div class="marquee-item">Free Delivery <span class="marquee-sep"></span></div>
+  </div>
+</div>
+
+<!-- ============================================================
+     ABOUT
+     ============================================================ -->
+<section class="section-about" id="about">
+  <div class="about-bg-text">PURE</div>
+  <div class="about-inner">
+    <div class="about-left">
+      <div class="section-tag reveal">Our Philosophy</div>
+      <h2 class="section-title-lg reveal">
+        Every spoon tells<br>
+        a <em>story of care</em>
+      </h2>
+      <p class="section-body reveal delay-1">
+        We believe great yogurt begins long before it reaches your table.
+        It starts with the relationship between our farmers and their animals,
+        the soil they tend, and the seasons they follow.
+      </p>
+      <p class="section-body reveal delay-2">
+        Every batch is crafted in small quantities, using traditional methods
+        handed down through generations — combined with modern food science
+        to ensure perfect texture and flavor, every single time.
+      </p>
+
+      <div class="about-values reveal delay-3">
+        <div class="about-value-item">
+          <div class="about-value-icon">🌿</div>
+          <div>
+            <div class="about-value-title">Organically Sourced</div>
+            <div class="about-value-desc">Milk from certified organic farms, raised on open pastures with zero antibiotics.</div>
+          </div>
+        </div>
+        <div class="about-value-item">
+          <div class="about-value-icon">🔬</div>
+          <div>
+            <div class="about-value-title">Science Backed</div>
+            <div class="about-value-desc">Live active cultures proven to support gut microbiome and immune function.</div>
+          </div>
+        </div>
+        <div class="about-value-item">
+          <div class="about-value-icon">❤️</div>
+          <div>
+            <div class="about-value-title">Made with Love</div>
+            <div class="about-value-desc">Small-batch production means every cup gets the attention it deserves.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="about-right reveal-right">
+      <div class="about-image-grid">
+        <div class="about-img-card">
+          <div class="about-art-cherry" style="width:120px;height:120px;"></div>
+        </div>
+        <div class="about-img-card">
+          <div class="about-art-berry"></div>
+        </div>
+        <div class="about-img-card">
+          <div class="about-art-mango"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     AWARDS
+     ============================================================ -->
+<div class="section-awards">
+  <div class="awards-inner">
+    <span class="awards-label">Recognized by</span>
+    <div class="awards-divider"></div>
+    <div class="award-item reveal">
+      <div class="award-icon">🏆</div>
+      <div>
+        <div class="award-name">Best Dairy Brand</div>
+        <div class="award-year">FoodAwards 2024</div>
+      </div>
+    </div>
+    <div class="award-item reveal delay-1">
+      <div class="award-icon">⭐</div>
+      <div>
+        <div class="award-name">Organic Certified</div>
+        <div class="award-year">EU Organic 2023</div>
+      </div>
+    </div>
+    <div class="award-item reveal delay-2">
+      <div class="award-icon">🌱</div>
+      <div>
+        <div class="award-name">Sustainability Leader</div>
+        <div class="award-year">GreenBiz 2024</div>
+      </div>
+    </div>
+    <div class="award-item reveal delay-3">
+      <div class="award-icon">🥇</div>
+      <div>
+        <div class="award-name">Taste Excellence</div>
+        <div class="award-year">iTQi 2023–24</div>
+      </div>
+    </div>
+    <div class="award-item reveal delay-4">
+      <div class="award-icon">💚</div>
+      <div>
+        <div class="award-name">Non-GMO Verified</div>
+        <div class="award-year">Non-GMO Project</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     PRODUCTS
+     ============================================================ -->
+<section class="section-products" id="products">
+  <div class="products-inner">
+    <div class="products-header">
+      <div class="products-header-left">
+        <div class="section-tag reveal">Our Collection</div>
+        <h2 class="section-title-lg reveal">Find your<br><em>perfect flavor</em></h2>
+      </div>
+      <div class="products-header-right reveal">
+        <a href="#" class="view-all-link">
+          View All Flavors
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="products-filters reveal">
+      <button class="filter-tab active" data-filter="all">All</button>
+      <button class="filter-tab" data-filter="classic">Classic</button>
+      <button class="filter-tab" data-filter="tropical">Tropical</button>
+      <button class="filter-tab" data-filter="seasonal">Seasonal</button>
+      <button class="filter-tab" data-filter="probiotic">Probiotic+</button>
+    </div>
+
+    <div class="products-grid" id="productsGrid">
+
+      <!-- Card 1 -->
+      <div class="product-card reveal" data-category="classic">
+        <div class="product-card-badge badge-hot">🔥 Best Seller</div>
+        <div class="product-card-visual bg-strawberry">
+          <div class="product-orb orb-strawberry"></div>
+        </div>
+        <div class="product-card-body">
+          <div class="product-card-name">Strawberry Bliss</div>
+          <div class="product-card-desc">Sweet, tangy, and irresistibly creamy. Real fruit pieces in every bite.</div>
+          <div class="product-card-meta">
+            <div>
+              <span class="product-card-price">$4.99</span>
+              <span class="product-card-price-old">$5.99</span>
+            </div>
+            <div class="product-stars">
+              <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+            </div>
+          </div>
+          <div class="product-card-footer">
+            <button class="btn-add-cart" onclick="addToCart('Strawberry Bliss', 4.99, 'orb-strawberry')">Add to Cart</button>
+            <button class="btn-wishlist">♡</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="product-card reveal delay-1" data-category="classic">
+        <div class="product-card-badge badge-new">✨ New</div>
+        <div class="product-card-visual bg-blueberry">
+          <div class="product-orb orb-blueberry"></div>
+        </div>
+        <div class="product-card-body">
+          <div class="product-card-name">Blueberry Dream</div>
+          <div class="product-card-desc">Wild blueberries picked at peak ripeness. Deep, rich, antioxidant-packed.</div>
+          <div class="product-card-meta">
+            <div>
+              <span class="product-card-price">$5.49</span>
+            </div>
+            <div class="product-stars">
+              <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star half">★</span>
+            </div>
+          </div>
+          <div class="product-card-footer">
+            <button class="btn-add-cart" onclick="addToCart('Blueberry Dream', 5.49, 'orb-blueberry')">Add to Cart</button>
+            <button class="btn-wishlist">♡</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="product-card reveal delay-2" data-category="tropical">
+        <div class="product-card-visual bg-mango">
+          <div class="product-orb orb-mango"></div>
+        </div>
+        <div class="product-card-body">
+          <div class="product-card-name">Mango Sunrise</div>
+          <div class="product-card-desc">Sun-ripened Alphonso mangoes with a tropical twist. Summer in a cup.</div>
+          <div class="product-card-meta">
+            <div>
+              <span class="product-card-price">$5.49</span>
+            </div>
+            <div class="product-stars">
+              <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+            </div>
+          </div>
+          <div class="product-card-footer">
+            <button class="btn-add-cart" onclick="addToCart('Mango Sunrise', 5.49, 'orb-mango')">Add to Cart</button>
+            <button class="btn-wishlist">♡</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="product-card reveal delay-3" data-category="classic">
+        <div class="product-card-visual bg-peach">
+          <div class="product-orb orb-peach"></div>
+        </div>
+        <div class="product-card-body">
+          <div class="product-card-name">Peach Velvet</div>
+          <div class="product-card-desc">Georgia peaches meet silky-smooth yogurt. Gentle sweetness, zero guilt.</div>
+          <div class="product-card-meta">
+            <div>
+              <span class="product-card-price">$4.99</span>
+            </div>
+            <div class="product-stars">
+              <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star half">★</span>
+            </div>
+          </div>
+          <div class="product-card-footer">
+            <button class="btn-add-cart" onclick="addToCart('Peach Velvet', 4.99, 'orb-peach')">Add to Cart</button>
+            <button class="btn-wishlist">♡</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="product-card reveal" data-category="seasonal">
+        <div class="product-card-badge badge-ltd">Limited</div>
+        <div class="product-card-visual bg-vanilla">
+          <div class="product-orb orb-vanilla"></div>
+        </div>
+        <div class="product-card-body">
+          <div class="product-card-name">Madagascar Vanilla</div>
+          <div class="product-card-desc">Rare vanilla beans from Madagascar. Pure, floral, and utterly indulgent.</div>
+          <div class="product-card-meta">
+            <div>
+              <span class="product-card-price">$6.99</span>
+            </div>
+            <div class="product-stars">
+              <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+            </div>
+          </div>
+          <div class="product-card-footer">
+            <button class="btn-add-cart" onclick="addToCart('Madagascar Vanilla', 6.99, 'orb-vanilla')">Add to Cart</button>
+            <button class="btn-wishlist">♡</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="product-card reveal delay-1" data-category="tropical">
+        <div class="product-card-visual bg-coconut">
+          <div class="product-orb orb-coconut"></div>
+        </div>
+        <div class="product-card-body">
+          <div class="product-card-name">Coconut Paradise</div>
+          <div class="product-card-desc">Creamy coconut essence blended with our signature yogurt base. Vegan-friendly.</div>
+          <div class="product-card-meta">
+            <div>
+              <span class="product-card-price">$5.99</span>
+            </div>
+            <div class="product-stars">
+              <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star half">★</span>
+            </div>
+          </div>
+          <div class="product-card-footer">
+            <button class="btn-add-cart" onclick="addToCart('Coconut Paradise', 5.99, 'orb-coconut')">Add to Cart</button>
+            <button class="btn-wishlist">♡</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 7 -->
+      <div class="product-card reveal delay-2" data-category="probiotic">
+        <div class="product-card-badge badge-new">Pro+</div>
+        <div class="product-card-visual bg-passion">
+          <div class="product-orb orb-passion"></div>
+        </div>
+        <div class="product-card-body">
+          <div class="product-card-name">Passion Probiotic</div>
+          <div class="product-card-desc">Passionfruit & 10 billion live cultures. Great taste that's great for you.</div>
+          <div class="product-card-meta">
+            <div>
+              <span class="product-card-price">$6.49</span>
+            </div>
+            <div class="product-stars">
+              <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+            </div>
+          </div>
+          <div class="product-card-footer">
+            <button class="btn-add-cart" onclick="addToCart('Passion Probiotic', 6.49, 'orb-passion')">Add to Cart</button>
+            <button class="btn-wishlist">♡</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 8 -->
+      <div class="product-card reveal delay-3" data-category="probiotic">
+        <div class="product-card-visual bg-matcha">
+          <div class="product-orb orb-matcha"></div>
+        </div>
+        <div class="product-card-body">
+          <div class="product-card-name">Matcha Zen</div>
+          <div class="product-card-desc">Ceremonial-grade Japanese matcha. Earthy, energising, and beautifully balanced.</div>
+          <div class="product-card-meta">
+            <div>
+              <span class="product-card-price">$6.49</span>
+            </div>
+            <div class="product-stars">
+              <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star half">★</span>
+            </div>
+          </div>
+          <div class="product-card-footer">
+            <button class="btn-add-cart" onclick="addToCart('Matcha Zen', 6.49, 'orb-matcha')">Add to Cart</button>
+            <button class="btn-wishlist">♡</button>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /products-grid -->
+  </div>
+</section>
+
+<!-- ============================================================
+     FEATURE BANNER
+     ============================================================ -->
+<section class="section-banner">
+  <div class="banner-bg"></div>
+  <div class="banner-shapes">
+    <div class="banner-shape banner-shape-1"></div>
+    <div class="banner-shape banner-shape-2"></div>
+    <div class="banner-shape banner-shape-3"></div>
+  </div>
+  <div class="banner-content">
+    <div class="banner-left reveal-left">
+      <h2 class="banner-tagline">
+        <strong>Taste</strong> the<br>
+        <em>difference</em><br>
+        purity makes.
+      </h2>
+      <p class="banner-body">
+        No shortcuts. No compromises. Just the cleanest ingredients,
+        the most careful processes, and the most delicious results —
+        delivered fresh to your door.
+      </p>
+      <a href="#products" class="btn-primary">Explore Flavors</a>
+    </div>
+    <div class="banner-right reveal-right">
+      <div class="banner-feat-item">
+        <div class="banner-feat-num">0</div>
+        <div>
+          <div class="banner-feat-title">Artificial Additives</div>
+          <div class="banner-feat-desc">Zero colors, flavors, or preservatives. What you see is what you get — pure goodness.</div>
+        </div>
+      </div>
+      <div class="banner-feat-item">
+        <div class="banner-feat-num">10B</div>
+        <div>
+          <div class="banner-feat-title">Live Probiotic Cultures</div>
+          <div class="banner-feat-desc">Each serving contains 10 billion CFU of live cultures to support your gut health.</div>
+        </div>
+      </div>
+      <div class="banner-feat-item">
+        <div class="banner-feat-num">24h</div>
+        <div>
+          <div class="banner-feat-title">Farm to Fridge</div>
+          <div class="banner-feat-desc">From our partner farms to your refrigerator in under 24 hours. Peak freshness guaranteed.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     PROCESS
+     ============================================================ -->
+<section class="section-process" id="process">
+  <div class="process-inner">
+    <div class="process-header">
+      <div class="section-tag reveal">How We Make It</div>
+      <h2 class="section-title-lg reveal">From farm<br>to <em>your table</em></h2>
+    </div>
+    <div class="process-steps">
+      <div class="process-step reveal">
+        <div class="process-step-icon">
+          🌾
+          <span class="process-step-num">1</span>
+        </div>
+        <div>
+          <div class="process-step-title">Organic Farming</div>
+          <div class="process-step-desc">Partner farms with certified organic, grass-fed cows raised on open pastures.</div>
+        </div>
+      </div>
+      <div class="process-step reveal delay-1">
+        <div class="process-step-icon">
+          🥛
+          <span class="process-step-num">2</span>
+        </div>
+        <div>
+          <div class="process-step-title">Fresh Milk Collection</div>
+          <div class="process-step-desc">Collected daily at 4am. Temperature-controlled transport to maintain freshness.</div>
+        </div>
+      </div>
+      <div class="process-step reveal delay-2">
+        <div class="process-step-icon">
+          🔬
+          <span class="process-step-num">3</span>
+        </div>
+        <div>
+          <div class="process-step-title">Culture Inoculation</div>
+          <div class="process-step-desc">Precise blending of live probiotic cultures for optimal health benefits.</div>
+        </div>
+      </div>
+      <div class="process-step reveal delay-3">
+        <div class="process-step-icon">
+          🍓
+          <span class="process-step-num">4</span>
+        </div>
+        <div>
+          <div class="process-step-title">Real Fruit Blending</div>
+          <div class="process-step-desc">Seasonal fruits added at peak ripeness for maximum flavor and nutrition.</div>
+        </div>
+      </div>
+      <div class="process-step reveal delay-4">
+        <div class="process-step-icon">
+          📦
+          <span class="process-step-num">5</span>
+        </div>
+        <div>
+          <div class="process-step-title">Eco Packaging</div>
+          <div class="process-step-desc">Sealed in 100% recyclable containers and shipped same-day to your door.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     INGREDIENTS
+     ============================================================ -->
+<section class="section-ingredients">
+  <div class="ingredients-inner">
+    <div class="ingredients-header">
+      <div>
+        <div class="section-tag reveal">What Goes In</div>
+        <h2 class="section-title-lg reveal">Ingredients<br>you can <em>trust</em></h2>
+      </div>
+      <div class="reveal-right">
+        <p class="section-body">
+          We source every ingredient with intention.
+          Nothing enters our yogurt that we wouldn't be proud to share with our own families.
+          Full transparency — always.
+        </p>
+      </div>
+    </div>
+
+    <div class="ingredients-grid">
+      <div class="ingredient-tile reveal">
+        <div class="ingredient-tile-bg" style="background: radial-gradient(ellipse at 50% 60%, rgba(212,32,16,0.08), transparent)"></div>
+        <div class="ingredient-visual orb-strawberry" style="width:80px;height:80px;border-radius:50%;"></div>
+        <div class="ingredient-name">Strawberries</div>
+        <div class="ingredient-origin">Murcia, Spain</div>
+      </div>
+      <div class="ingredient-tile reveal delay-1">
+        <div class="ingredient-tile-bg" style="background: radial-gradient(ellipse at 50% 60%, rgba(80,48,160,0.08), transparent)"></div>
+        <div class="ingredient-visual orb-blueberry" style="width:80px;height:80px;border-radius:50%;"></div>
+        <div class="ingredient-name">Wild Blueberries</div>
+        <div class="ingredient-origin">Maine, USA</div>
+      </div>
+      <div class="ingredient-tile reveal delay-2">
+        <div class="ingredient-tile-bg" style="background: radial-gradient(ellipse at 50% 60%, rgba(224,128,16,0.08), transparent)"></div>
+        <div class="ingredient-visual orb-mango" style="width:80px;height:80px;border-radius:50%;"></div>
+        <div class="ingredient-name">Alphonso Mango</div>
+        <div class="ingredient-origin">Ratnagiri, India</div>
+      </div>
+      <div class="ingredient-tile reveal">
+        <div class="ingredient-tile-bg" style="background: radial-gradient(ellipse at 50% 60%, rgba(200,160,60,0.08), transparent)"></div>
+        <div class="ingredient-visual orb-vanilla" style="width:80px;height:80px;border-radius:50%;"></div>
+        <div class="ingredient-name">Vanilla Beans</div>
+        <div class="ingredient-origin">Madagascar</div>
+      </div>
+      <div class="ingredient-tile reveal delay-1">
+        <div class="ingredient-tile-bg" style="background: radial-gradient(ellipse at 50% 60%, rgba(80,112,64,0.08), transparent)"></div>
+        <div class="ingredient-visual orb-matcha" style="width:80px;height:80px;border-radius:50%;"></div>
+        <div class="ingredient-name">Ceremonial Matcha</div>
+        <div class="ingredient-origin">Uji, Japan</div>
+      </div>
+      <div class="ingredient-tile reveal delay-2">
+        <div class="ingredient-tile-bg" style="background: radial-gradient(ellipse at 50% 60%, rgba(144,144,160,0.08), transparent)"></div>
+        <div class="ingredient-visual orb-coconut" style="width:80px;height:80px;border-radius:50%;"></div>
+        <div class="ingredient-name">Coconut Cream</div>
+        <div class="ingredient-origin">Sri Lanka</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     BRAND STORY / VIDEO
+     ============================================================ -->
+<section class="section-story" id="story">
+  <div class="story-bg"></div>
+  <div class="story-content">
+    <button class="story-play-btn">▶</button>
+    <div class="section-tag" style="justify-content:center; margin-bottom: 16px;">Our Story</div>
+    <h2 class="story-title reveal">
+      From a small kitchen<br>
+      to <em>50,000 happy families</em>
+    </h2>
+    <p class="story-body reveal delay-1">
+      YŌGRT started in 2018 when our founder, Ana, couldn't find a yogurt
+      worthy of her grandmother's recipe. So she made her own. What began
+      in a Copenhagen kitchen is now a movement — proof that food made
+      with integrity can change the way we eat.
+    </p>
+  </div>
+</section>
+
+<!-- ============================================================
+     SUSTAINABILITY
+     ============================================================ -->
+<section class="section-sustain">
+  <div class="sustain-bg-circle"></div>
+  <div class="sustain-bg-circle"></div>
+  <div class="sustain-inner">
+    <div class="sustain-grid">
+      <div class="sustain-left">
+        <div class="section-tag reveal">Our Planet</div>
+        <h2 class="section-title-lg reveal">Delicious food<br>shouldn't cost <em>the earth</em></h2>
+        <p class="section-body reveal delay-1">
+          From our carbon-neutral production facility to our 100% recyclable packaging,
+          every decision we make considers future generations. We're proud to be
+          climate-positive by 2026.
+        </p>
+
+        <div class="sustain-metrics reveal delay-2">
+          <div class="sustain-metric">
+            <div class="sustain-metric-num">60%</div>
+            <div class="sustain-metric-label">Less carbon than industry average</div>
+          </div>
+          <div class="sustain-metric">
+            <div class="sustain-metric-num">100%</div>
+            <div class="sustain-metric-label">Renewable energy in production</div>
+          </div>
+          <div class="sustain-metric">
+            <div class="sustain-metric-num">0</div>
+            <div class="sustain-metric-label">Landfill waste since 2022</div>
+          </div>
+          <div class="sustain-metric">
+            <div class="sustain-metric-num">12k</div>
+            <div class="sustain-metric-label">Trees planted this year</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sustain-right">
+        <div class="sustain-commitments">
+          <div class="sustain-item reveal-right">
+            <div class="sustain-icon">♻️</div>
+            <div>
+              <div class="sustain-item-title">100% Recyclable Packaging</div>
+              <div class="sustain-item-desc">All our cups and lids are made from post-consumer recycled materials. Rinse and recycle — it's that simple.</div>
+            </div>
+          </div>
+          <div class="sustain-item reveal-right delay-1">
+            <div class="sustain-icon">☀️</div>
+            <div>
+              <div class="sustain-item-title">Solar-Powered Production</div>
+              <div class="sustain-item-desc">Our main facility runs entirely on solar energy, cutting our grid dependence to zero.</div>
+            </div>
+          </div>
+          <div class="sustain-item reveal-right delay-2">
+            <div class="sustain-icon">🌊</div>
+            <div>
+              <div class="sustain-item-title">Water Stewardship</div>
+              <div class="sustain-item-desc">Closed-loop water systems reduce usage by 75% compared to conventional dairy production.</div>
+            </div>
+          </div>
+          <div class="sustain-item reveal-right delay-3">
+            <div class="sustain-icon">🐄</div>
+            <div>
+              <div class="sustain-item-title">Animal Welfare First</div>
+              <div class="sustain-item-desc">All partner farms hold Five Freedoms animal welfare certification. Happy cows, better milk.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     REVIEWS
+     ============================================================ -->
+<section class="section-reviews" id="reviews">
+  <div class="reviews-inner">
+    <div class="reviews-header">
+      <div class="section-tag reveal" style="justify-content:center;">What People Say</div>
+      <h2 class="section-title-lg reveal" style="text-align:center;">Loved by<br><em>thousands</em></h2>
+    </div>
+
+    <div class="reviews-summary reveal">
+      <div class="reviews-avg">
+        <div class="reviews-avg-num">4.9</div>
+        <div class="reviews-avg-stars">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+        <div class="reviews-avg-count">Based on 2,847 reviews</div>
+      </div>
+      <div class="reviews-divider"></div>
+      <div class="reviews-breakdown">
+        <div class="breakdown-row">
+          5★ <div class="breakdown-bar-wrap"><div class="breakdown-bar" style="width:88%"></div></div> 88%
+        </div>
+        <div class="breakdown-row">
+          4★ <div class="breakdown-bar-wrap"><div class="breakdown-bar" style="width:9%"></div></div> 9%
+        </div>
+        <div class="breakdown-row">
+          3★ <div class="breakdown-bar-wrap"><div class="breakdown-bar" style="width:2%"></div></div> 2%
+        </div>
+        <div class="breakdown-row">
+          2★ <div class="breakdown-bar-wrap"><div class="breakdown-bar" style="width:1%"></div></div> 1%
+        </div>
+        <div class="breakdown-row">
+          1★ <div class="breakdown-bar-wrap"><div class="breakdown-bar" style="width:0%"></div></div> 0%
+        </div>
+      </div>
+    </div>
+
+    <div class="reviews-grid">
+      <div class="review-card reveal">
+        <div class="review-card-stars">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+        <p class="review-card-text">
+          I've tried every yogurt brand out there, and nothing comes close to YŌGRT.
+          The strawberry flavor tastes like actual strawberries, not artificial candy.
+          My kids fight over it every morning.
+        </p>
+        <div class="review-card-author">
+          <div class="review-avatar" style="background: rgba(212,32,16,0.2);">S</div>
+          <div>
+            <div class="review-author-name">Sarah M.</div>
+            <div class="review-author-loc">Copenhagen, Denmark</div>
+          </div>
+          <span class="review-verified">✓ Verified</span>
+        </div>
+      </div>
+
+      <div class="review-card reveal delay-1">
+        <div class="review-card-stars">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+        <p class="review-card-text">
+          As a nutritionist, I'm extremely picky about what I recommend. YŌGRT's
+          probiotic content is genuinely impressive. The Passion Probiotic has
+          become a staple in my daily routine.
+        </p>
+        <div class="review-card-author">
+          <div class="review-avatar" style="background: rgba(80,48,160,0.2);">J</div>
+          <div>
+            <div class="review-author-name">Dr. James K.</div>
+            <div class="review-author-loc">London, UK</div>
+          </div>
+          <span class="review-verified">✓ Verified</span>
+        </div>
+      </div>
+
+      <div class="review-card reveal delay-2">
+        <div class="review-card-stars">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+        <p class="review-card-text">
+          The Matcha Zen converted me from a matcha skeptic to a daily devotee.
+          It's earthy without being bitter, creamy without being heavy.
+          Absolutely perfect morning fuel.
+        </p>
+        <div class="review-card-author">
+          <div class="review-avatar" style="background: rgba(80,112,64,0.2);">Y</div>
+          <div>
+            <div class="review-author-name">Yuki T.</div>
+            <div class="review-author-loc">Tokyo, Japan</div>
+          </div>
+          <span class="review-verified">✓ Verified</span>
+        </div>
+      </div>
+
+      <div class="review-card reveal">
+        <div class="review-card-stars">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+        <p class="review-card-text">
+          I order the mixed pack every week. The sustainability mission really
+          resonates with me — knowing the packaging is recyclable makes me feel
+          good about my choices. Great product, great company.
+        </p>
+        <div class="review-card-author">
+          <div class="review-avatar" style="background: rgba(64,192,80,0.2);">E</div>
+          <div>
+            <div class="review-author-name">Emma L.</div>
+            <div class="review-author-loc">Amsterdam, NL</div>
+          </div>
+          <span class="review-verified">✓ Verified</span>
+        </div>
+      </div>
+
+      <div class="review-card reveal delay-1">
+        <div class="review-card-stars">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+        <p class="review-card-text">
+          Switched from a big supermarket brand and I genuinely cannot go back.
+          The texture is something else — thick, creamy, and never watery.
+          Mango Sunrise is my desert island flavor.
+        </p>
+        <div class="review-card-author">
+          <div class="review-avatar" style="background: rgba(224,128,16,0.2);">R</div>
+          <div>
+            <div class="review-author-name">Raj P.</div>
+            <div class="review-author-loc">Mumbai, India</div>
+          </div>
+          <span class="review-verified">✓ Verified</span>
+        </div>
+      </div>
+
+      <div class="review-card reveal delay-2">
+        <div class="review-card-stars">
+          <span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span><span class="star">★</span>
+        </div>
+        <p class="review-card-text">
+          My gut health has noticeably improved since I started eating YŌGRT daily.
+          Less bloating, better digestion, more energy. The science behind the
+          probiotic cultures really works.
+        </p>
+        <div class="review-card-author">
+          <div class="review-avatar" style="background: rgba(200,64,128,0.2);">A</div>
+          <div>
+            <div class="review-author-name">Anna W.</div>
+            <div class="review-author-loc">Berlin, Germany</div>
+          </div>
+          <span class="review-verified">✓ Verified</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     NEWSLETTER
+     ============================================================ -->
+<section class="section-newsletter">
+  <div class="newsletter-bg-word">YŌGRT</div>
+  <div class="newsletter-inner">
+    <div class="section-tag reveal" style="justify-content: center; color: rgba(255,255,255,0.6);">Stay Fresh</div>
+    <h2 class="newsletter-title reveal">
+      Get 20% off<br>your <em>first order</em>
+    </h2>
+    <p class="newsletter-desc reveal delay-1">
+      Join 50,000+ yogurt lovers. Get weekly recipes, exclusive flavors,
+      and health tips delivered to your inbox.
+    </p>
+    <div class="newsletter-form reveal delay-2">
+      <input type="email" class="newsletter-input" placeholder="your@email.com" id="newsletterEmail">
+      <button class="newsletter-btn" onclick="handleNewsletter()">Subscribe</button>
+    </div>
+    <p class="newsletter-privacy reveal delay-3">No spam. Unsubscribe anytime. We respect your privacy.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     INSTAGRAM
+     ============================================================ -->
+<section class="section-social">
+  <div class="social-inner">
+    <div class="social-header">
+      <div class="social-handle"><span>@</span>yogrt.official</div>
+      <a href="#" class="btn-ghost" style="padding: 10px 20px; font-size: 0.72rem;">Follow Us</a>
+    </div>
+    <div class="social-grid">
+      <div class="social-cell sc-1"><div class="social-cell-inner">🍓</div><div class="social-cell-overlay"><span>❤️ 2.4k</span></div></div>
+      <div class="social-cell sc-2"><div class="social-cell-inner">🫐</div><div class="social-cell-overlay"><span>❤️ 1.8k</span></div></div>
+      <div class="social-cell sc-3"><div class="social-cell-inner">🥭</div><div class="social-cell-overlay"><span>❤️ 3.1k</span></div></div>
+      <div class="social-cell sc-4"><div class="social-cell-inner">🍑</div><div class="social-cell-overlay"><span>❤️ 2.2k</span></div></div>
+      <div class="social-cell sc-5"><div class="social-cell-inner">🌸</div><div class="social-cell-overlay"><span>❤️ 4.5k</span></div></div>
+      <div class="social-cell sc-6"><div class="social-cell-inner">🍃</div><div class="social-cell-overlay"><span>❤️ 1.9k</span></div></div>
+      <div class="social-cell sc-7"><div class="social-cell-inner">💜</div><div class="social-cell-overlay"><span>❤️ 2.7k</span></div></div>
+      <div class="social-cell sc-8"><div class="social-cell-inner">✨</div><div class="social-cell-overlay"><span>❤️ 3.8k</span></div></div>
+      <div class="social-cell sc-9"><div class="social-cell-inner">🥣</div><div class="social-cell-overlay"><span>❤️ 2.1k</span></div></div>
+      <div class="social-cell sc-10"><div class="social-cell-inner">💙</div><div class="social-cell-overlay"><span>❤️ 1.6k</span></div></div>
+      <div class="social-cell sc-11"><div class="social-cell-inner">🌿</div><div class="social-cell-overlay"><span>❤️ 2.9k</span></div></div>
+      <div class="social-cell sc-12"><div class="social-cell-inner">🧡</div><div class="social-cell-overlay"><span>❤️ 3.4k</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FAQ
+     ============================================================ -->
+<section class="section-faq">
+  <div class="faq-inner">
+    <div class="faq-header">
+      <div class="section-tag reveal" style="justify-content:center;">FAQ</div>
+      <h2 class="section-title-lg reveal" style="text-align:center;">Got <em>questions?</em></h2>
+    </div>
+
+    <div class="faq-list reveal">
+      <div class="faq-item">
+        <button class="faq-question">
+          How long does YŌGRT stay fresh?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            Our yogurts have a shelf life of 28 days from production when refrigerated
+            at or below 4°C. The best-before date is clearly printed on each cup.
+            Once opened, we recommend consuming within 3 days for optimal taste and
+            probiotic activity.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">
+          Are your products suitable for people who are lactose intolerant?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            Many people with lactose intolerance can enjoy yogurt because the live
+            cultures break down much of the lactose during fermentation. However, if
+            you have severe lactose intolerance, we recommend starting with a small
+            amount. Our Coconut Paradise flavor is completely dairy-free.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">
+          Do you offer subscription plans?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            Yes! Our subscription plans offer 15% off every order, free delivery,
+            and priority access to limited-edition flavors. You can choose weekly
+            or fortnightly delivery and customize your flavor mix at any time.
+            Cancel or pause anytime — no penalties, no questions asked.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">
+          How many probiotics are in each cup?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            Our Classic line contains a minimum of 1 billion live CFU (colony-forming
+            units) per serving at time of consumption. Our Probiotic+ range contains
+            10 billion CFU. Both use clinically studied strains including Lactobacillus
+            acidophilus, Bifidobacterium longum, and Streptococcus thermophilus.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">
+          Is your packaging really 100% recyclable?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            Absolutely. Every component — cup, lid, label, and outer carton — is made
+            from materials accepted by curbside recycling programs across the EU and UK.
+            Simply rinse the cup and place in your recycling bin. We're also piloting
+            a return-and-reuse scheme in Copenhagen and Amsterdam.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">
+          Where do you ship to?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            We currently ship across all EU member states, the UK, Norway, Iceland,
+            and Switzerland using temperature-controlled packaging. We're working hard
+            to expand globally — sign up for our newsletter to be notified when we
+            reach your region.
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">
+          Can I use YŌGRT in cooking and baking?
+          <span class="faq-icon">+</span>
+        </button>
+        <div class="faq-answer">
+          <div class="faq-answer-inner">
+            Definitely! Our plain and vanilla varieties work beautifully in marinades,
+            sauces, dressings, and baked goods. Note that heating kills the live
+            cultures, so for probiotic benefits, enjoy it cold. We share weekly
+            recipe inspiration on our Instagram @yogrt.official.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     CONTACT
+     ============================================================ -->
+<section class="section-contact" id="contact">
+  <div class="contact-inner">
+    <div class="contact-left">
+      <div class="section-tag reveal">Get in Touch</div>
+      <h2 class="section-title-lg reveal">We'd love<br>to <em>hear from you</em></h2>
+      <p class="section-body reveal delay-1">
+        Whether it's a question about our products, a collaboration proposal,
+        or just to share your favorite YŌGRT moment — our team replies within 24 hours.
+      </p>
+
+      <form class="contact-form reveal delay-2" onsubmit="handleContact(event)">
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label">First Name</label>
+            <input type="text" class="form-input" placeholder="Ana">
+          </div>
+          <div class="form-field">
+            <label class="form-label">Last Name</label>
+            <input type="text" class="form-input" placeholder="Smith">
+          </div>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-input" placeholder="ana@example.com">
+        </div>
+        <div class="form-field">
+          <label class="form-label">Subject</label>
+          <select class="form-select">
+            <option>General Enquiry</option>
+            <option>Product Question</option>
+            <option>Partnership / Wholesale</option>
+            <option>Press & Media</option>
+            <option>Complaint / Feedback</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label class="form-label">Message</label>
+          <textarea class="form-textarea" placeholder="Tell us anything..."></textarea>
+        </div>
+        <button type="submit" class="form-submit">Send Message</button>
+      </form>
+    </div>
+
+    <div class="contact-right">
+      <div class="section-tag reveal-right">Find Us</div>
+      <h3 class="section-title-lg reveal-right" style="font-size: 2rem; margin-bottom: 0;">
+        Visit our<br><em>flagship store</em>
+      </h3>
+
+      <div class="contact-info-blocks reveal-right delay-1">
+        <div class="contact-info-block">
+          <div class="contact-info-icon">📍</div>
+          <div>
+            <div class="contact-info-label">Address</div>
+            <div class="contact-info-value">Strøget 42, 1100 Copenhagen K,<br>Denmark</div>
+          </div>
+        </div>
+        <div class="contact-info-block">
+          <div class="contact-info-icon">🕐</div>
+          <div>
+            <div class="contact-info-label">Opening Hours</div>
+            <div class="contact-info-value">Mon–Fri: 8am–7pm<br>Sat–Sun: 9am–6pm</div>
+          </div>
+        </div>
+        <div class="contact-info-block">
+          <div class="contact-info-icon">📧</div>
+          <div>
+            <div class="contact-info-label">Email</div>
+            <div class="contact-info-value">hello@yogrt.com</div>
+          </div>
+        </div>
+        <div class="contact-info-block">
+          <div class="contact-info-icon">📞</div>
+          <div>
+            <div class="contact-info-label">Phone</div>
+            <div class="contact-info-value">+45 32 15 88 00</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-map reveal-right delay-2">
+        <div class="map-grid-lines"></div>
+        <div class="map-pin"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     FOOTER
+     ============================================================ -->
+<footer class="footer">
+  <div class="footer-top">
+    <div class="footer-brand">
+      <div class="footer-logo">
+        <div class="footer-logo-mark">Y</div>
+        <span class="footer-logo-text">YŌGRT</span>
+      </div>
+      <p class="footer-tagline">
+        Premium yogurt crafted with nature's finest ingredients.
+        Sustainable. Delicious. Life-changing.
+      </p>
+      <div class="footer-social">
+        <a href="#" class="footer-social-btn" aria-label="Instagram">📷</a>
+        <a href="#" class="footer-social-btn" aria-label="Facebook">👥</a>
+        <a href="#" class="footer-social-btn" aria-label="Twitter">🐦</a>
+        <a href="#" class="footer-social-btn" aria-label="TikTok">🎵</a>
+        <a href="#" class="footer-social-btn" aria-label="Pinterest">📌</a>
+      </div>
+    </div>
+
+    <div class="footer-col">
+      <div class="footer-col-title">Shop</div>
+      <ul class="footer-links">
+        <li><a href="#" class="footer-link">All Flavors</a></li>
+        <li><a href="#" class="footer-link">Classic Range</a></li>
+        <li><a href="#" class="footer-link">Probiotic+</a></li>
+        <li><a href="#" class="footer-link">Seasonal Limited</a></li>
+        <li><a href="#" class="footer-link">Gift Sets</a></li>
+        <li><a href="#" class="footer-link">Subscription</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <div class="footer-col-title">Company</div>
+      <ul class="footer-links">
+        <li><a href="#" class="footer-link">Our Story</a></li>
+        <li><a href="#" class="footer-link">Sustainability</a></li>
+        <li><a href="#" class="footer-link">Careers</a></li>
+        <li><a href="#" class="footer-link">Press</a></li>
+        <li><a href="#" class="footer-link">Partner Farms</a></li>
+        <li><a href="#" class="footer-link">Blog</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <div class="footer-col-title">Support</div>
+      <ul class="footer-links">
+        <li><a href="#" class="footer-link">FAQ</a></li>
+        <li><a href="#" class="footer-link">Shipping Info</a></li>
+        <li><a href="#" class="footer-link">Returns Policy</a></li>
+        <li><a href="#" class="footer-link">Track Order</a></li>
+        <li><a href="#" class="footer-link">Contact Us</a></li>
+        <li><a href="#" class="footer-link">Allergen Info</a></li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <span class="footer-copy">© 2026 YŌGRT. All rights reserved. Made with ❤️ in Copenhagen.</span>
+    <div class="footer-legal">
+      <a href="#" class="footer-legal-link">Privacy Policy</a>
+      <a href="#" class="footer-legal-link">Terms of Service</a>
+      <a href="#" class="footer-legal-link">Cookie Settings</a>
+    </div>
+  </div>
+</footer>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+
+/* =====================================================
+   LOADER
+   ===================================================== */
+
+(function() {
+  const loader  = document.getElementById('loader');
+  const percent = document.getElementById('loader-percent');
+  let pct = 0;
+
+  const interval = setInterval(() => {
+    if (pct < 100) {
+      pct += Math.floor(Math.random() * 8) + 2;
+      if (pct > 100) pct = 100;
+      percent.textContent = pct + '%';
+    }
+  }, 90);
+
+  window.addEventListener('load', () => {
+    clearInterval(interval);
+    percent.textContent = '100%';
+    setTimeout(() => {
+      loader.classList.add('hidden');
+    }, 600);
+  });
+
+  // Fallback
+  setTimeout(() => {
+    loader.classList.add('hidden');
+  }, 3500);
+})();
+
+/* =====================================================
+   CUSTOM CURSOR
+   ===================================================== */
+
+(function() {
+  const dot  = document.getElementById('cursorDot');
+  const ring = document.getElementById('cursorRing');
+
+  let mouseX = 0, mouseY = 0;
+  let ringX  = 0, ringY  = 0;
+
+  document.addEventListener('mousemove', e => {
+    mouseX = e.clientX;
+    mouseY = e.clientY;
+    dot.style.left = mouseX + 'px';
+    dot.style.top  = mouseY + 'px';
+  });
+
+  function animateRing() {
+    ringX += (mouseX - ringX) * 0.12;
+    ringY += (mouseY - ringY) * 0.12;
+    ring.style.left = ringX + 'px';
+    ring.style.top  = ringY + 'px';
+    requestAnimationFrame(animateRing);
+  }
+  animateRing();
+
+  // Hover states
+  const hoverTargets = document.querySelectorAll(
+    'a, button, .product-card, .filter-tab, .faq-question, .ingredient-tile, .social-cell, .review-card, .back-to-top, .nav-cart-btn'
+  );
+
+  hoverTargets.forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      dot.classList.add('hover');
+      ring.classList.add('hover');
+    });
+    el.addEventListener('mouseleave', () => {
+      dot.classList.remove('hover');
+      ring.classList.remove('hover');
+    });
+  });
+
+  document.addEventListener('mousedown', () => {
+    dot.classList.add('click');
+    ring.classList.add('click');
+  });
+  document.addEventListener('mouseup', () => {
+    dot.classList.remove('click');
+    ring.classList.remove('click');
+  });
+
+  // Hide cursor when mouse leaves window
+  document.addEventListener('mouseleave', () => {
+    dot.style.opacity = '0';
+    ring.style.opacity = '0';
+  });
+  document.addEventListener('mouseenter', () => {
+    dot.style.opacity = '1';
+    ring.style.opacity = '1';
+  });
+})();
+
+/* =====================================================
+   NAV — scroll behaviour & hamburger
+   ===================================================== */
+
+(function() {
+  const nav        = document.getElementById('mainNav');
+  const hamburger  = document.getElementById('hamburger');
+  const mobileMenu = document.getElementById('mobileMenu');
+
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 50);
+  }, { passive: true });
+
+  hamburger.addEventListener('click', () => {
+    hamburger.classList.toggle('active');
+    mobileMenu.classList.toggle('active');
+    document.body.classList.toggle('menu-open');
+  });
+
+  mobileMenu.querySelectorAll('.mobile-menu-link').forEach(link => {
+    link.addEventListener('click', () => {
+      hamburger.classList.remove('active');
+      mobileMenu.classList.remove('active');
+      document.body.classList.remove('menu-open');
+    });
+  });
+})();
+
+/* =====================================================
+   SCROLL PROGRESS BAR
+   ===================================================== */
+
+(function() {
+  const bar = document.getElementById('scrollProgress');
+  window.addEventListener('scroll', () => {
+    const scrollTop  = document.documentElement.scrollTop || document.body.scrollTop;
+    const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    bar.style.width = (scrollTop / scrollHeight * 100) + '%';
+  }, { passive: true });
+})();
+
+/* =====================================================
+   BACK TO TOP
+   ===================================================== */
+
+(function() {
+  const btn = document.getElementById('backToTop');
+  window.addEventListener('scroll', () => {
+    btn.classList.toggle('visible', window.scrollY > 500);
+  }, { passive: true });
+  btn.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+})();
+
+/* =====================================================
+   INTERSECTION OBSERVER — REVEAL ANIMATIONS
+   ===================================================== */
+
+(function() {
+  const revealEls = document.querySelectorAll('.reveal, .reveal-left, .reveal-right, .reveal-scale');
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('revealed');
+        // Don't unobserve — keep it in place
+      }
+    });
+  }, {
+    threshold: 0.12,
+    rootMargin: '0px 0px -60px 0px'
+  });
+
+  revealEls.forEach(el => observer.observe(el));
+})();
+
+/* =====================================================
+   PARALLAX — subtle hero parallax
+   ===================================================== */
+
+(function() {
+  const heroLeft  = document.querySelector('.hero-left');
+  const heroRight = document.querySelector('.hero-right');
+
+  if (!heroLeft) return;
+
+  let ticking = false;
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(() => {
+        const y = window.scrollY;
+        if (heroLeft)  heroLeft.style.transform  = `translateY(${y * 0.12}px)`;
+        if (heroRight) heroRight.style.transform = `translateY(${y * 0.08}px)`;
+        ticking = false;
+      });
+      ticking = true;
+    }
+  }, { passive: true });
+})();
+
+/* =====================================================
+   PRODUCT FILTER TABS
+   ===================================================== */
+
+(function() {
+  const tabs  = document.querySelectorAll('.filter-tab');
+  const cards = document.querySelectorAll('#productsGrid .product-card');
+
+  tabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      tabs.forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+
+      const filter = tab.dataset.filter;
+
+      cards.forEach(card => {
+        if (filter === 'all' || card.dataset.category === filter) {
+          card.style.display = '';
+          setTimeout(() => { card.style.opacity = '1'; card.style.transform = ''; }, 10);
+        } else {
+          card.style.opacity = '0';
+          setTimeout(() => { card.style.display = 'none'; }, 300);
+        }
+      });
+    });
+  });
+})();
+
+/* =====================================================
+   FAQ ACCORDION
+   ===================================================== */
+
+(function() {
+  const items = document.querySelectorAll('.faq-item');
+
+  items.forEach(item => {
+    item.querySelector('.faq-question').addEventListener('click', () => {
+      const isActive = item.classList.contains('active');
+
+      // Close all
+      items.forEach(i => i.classList.remove('active'));
+
+      // Toggle current
+      if (!isActive) item.classList.add('active');
+    });
+  });
+})();
+
+/* =====================================================
+   CART SYSTEM
+   ===================================================== */
+
+const cart = {
+  items: [],
+
+  add(name, price, orbClass) {
+    const existing = this.items.find(i => i.name === name);
+    if (existing) {
+      existing.qty += 1;
+    } else {
+      this.items.push({ name, price, orbClass, qty: 1 });
+    }
+    this.render();
+    this.updateCount();
+    showToast('🛒', `<strong>${name}</strong> added to cart!`);
+  },
+
+  remove(index) {
+    this.items.splice(index, 1);
+    this.render();
+    this.updateCount();
+  },
+
+  changeQty(index, delta) {
+    this.items[index].qty += delta;
+    if (this.items[index].qty <= 0) {
+      this.remove(index);
+    } else {
+      this.render();
+    }
+    this.updateCount();
+  },
+
+  total() {
+    return this.items.reduce((sum, i) => sum + i.price * i.qty, 0);
+  },
+
+  render() {
+    const container = document.getElementById('cartItems');
+    const totalEl   = document.getElementById('cartTotal');
+
+    if (this.items.length === 0) {
+      container.innerHTML = `
+        <div style="text-align:center; padding: 60px 20px; color: rgba(255,255,255,0.3);">
+          <div style="font-size:3rem; margin-bottom:12px;">🛒</div>
+          <div style="font-size:0.9rem;">Your cart is empty</div>
+        </div>`;
+    } else {
+      container.innerHTML = this.items.map((item, i) => `
+        <div class="cart-item">
+          <div class="cart-item-visual ${item.orbClass}" style="width:52px;height:52px;border-radius:50%;box-shadow:0 4px 12px rgba(0,0,0,0.3);"></div>
+          <div class="cart-item-info">
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-price">$${item.price.toFixed(2)} each</div>
+          </div>
+          <div class="cart-item-qty">
+            <button class="cart-qty-btn" onclick="cart.changeQty(${i}, -1)">−</button>
+            <span class="cart-qty-num">${item.qty}</span>
+            <button class="cart-qty-btn" onclick="cart.changeQty(${i}, +1)">+</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    totalEl.textContent = '$' + this.total().toFixed(2);
+  },
+
+  updateCount() {
+    const total = this.items.reduce((sum, i) => sum + i.qty, 0);
+    document.getElementById('cartCount').textContent = total;
+  }
+};
+
+function addToCart(name, price, orbClass) {
+  cart.add(name, price, orbClass);
+}
+
+// Cart open / close
+document.getElementById('navCartBtn').addEventListener('click', () => {
+  document.getElementById('cartSidebar').classList.add('active');
+  document.getElementById('cartOverlay').classList.add('active');
+  document.body.classList.add('menu-open');
+  cart.render();
+});
+
+function closeCart() {
+  document.getElementById('cartSidebar').classList.remove('active');
+  document.getElementById('cartOverlay').classList.remove('active');
+  document.body.classList.remove('menu-open');
+}
+
+document.getElementById('cartClose').addEventListener('click', closeCart);
+document.getElementById('cartOverlay').addEventListener('click', closeCart);
+
+/* =====================================================
+   TOAST NOTIFICATIONS
+   ===================================================== */
+
+function showToast(icon, msg) {
+  const wrap  = document.getElementById('toastWrap');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = `
+    <span class="toast-icon">${icon}</span>
+    <span class="toast-msg">${msg}</span>
+    <button class="toast-close" onclick="this.parentElement.remove()">✕</button>
+  `;
+  wrap.appendChild(toast);
+
+  requestAnimationFrame(() => {
+    requestAnimationFrame(() => {
+      toast.classList.add('show');
+    });
+  });
+
+  setTimeout(() => {
+    toast.classList.remove('show');
+    setTimeout(() => toast.remove(), 500);
+  }, 4000);
+}
+
+/* =====================================================
+   NEWSLETTER HANDLER
+   ===================================================== */
+
+function handleNewsletter() {
+  const email = document.getElementById('newsletterEmail').value.trim();
+  if (!email || !email.includes('@')) {
+    showToast('⚠️', 'Please enter a valid email address.');
+    return;
+  }
+  showToast('🎉', `Welcome! <strong>20% off</strong> code sent to ${email}`);
+  document.getElementById('newsletterEmail').value = '';
+}
+
+/* =====================================================
+   CONTACT FORM HANDLER
+   ===================================================== */
+
+function handleContact(e) {
+  e.preventDefault();
+  showToast('✉️', 'Message sent! We\'ll reply within <strong>24 hours</strong>.');
+}
+
+/* =====================================================
+   HERO CANVAS — PARTICLE SYSTEM
+   ===================================================== */
+
+(function() {
+  const canvas = document.getElementById('hero-canvas');
+  if (!canvas) return;
+
+  const ctx = canvas.getContext('2d');
+  let W, H;
+  let particles = [];
+
+  function resize() {
+    W = canvas.width  = canvas.offsetWidth;
+    H = canvas.height = canvas.offsetHeight;
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+
+  class Particle {
+    constructor() {
+      this.reset();
+    }
+
+    reset() {
+      this.x     = Math.random() * W;
+      this.y     = Math.random() * H;
+      this.r     = Math.random() * 2 + 0.5;
+      this.vx    = (Math.random() - 0.5) * 0.4;
+      this.vy    = -(Math.random() * 0.6 + 0.2);
+      this.life  = Math.random();
+      this.maxLife = Math.random() * 200 + 100;
+      this.age   = 0;
+      this.hue   = 5 + Math.random() * 20; // reds
+      this.sat   = 70 + Math.random() * 30;
+      this.lum   = 50 + Math.random() * 30;
+    }
+
+    update() {
+      this.x  += this.vx;
+      this.y  += this.vy;
+      this.age += 1;
+      if (this.age > this.maxLife || this.y < -10 || this.x < -10 || this.x > W + 10) {
+        this.reset();
+      }
+    }
+
+    draw() {
+      const alpha = Math.min(this.age / 20, 1 - this.age / this.maxLife) * 0.5;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      ctx.fillStyle = `hsla(${this.hue}, ${this.sat}%, ${this.lum}%, ${alpha})`;
+      ctx.fill();
+    }
+  }
+
+  // Create particles
+  for (let i = 0; i < 80; i++) {
+    const p = new Particle();
+    p.age = Math.random() * p.maxLife; // stagger initial ages
+    particles.push(p);
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+
+    // Draw connections
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 100) {
+          const alpha = (1 - dist / 100) * 0.06;
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(255, 120, 80, ${alpha})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+
+    particles.forEach(p => {
+      p.update();
+      p.draw();
+    });
+
+    requestAnimationFrame(loop);
+  }
+
+  loop();
+})();
+
+/* =====================================================
+   COUNTER ANIMATION — hero stats
+   ===================================================== */
+
+(function() {
+  function animateCounter(el, target, suffix) {
+    let current = 0;
+    const step = target / 60;
+    const timer = setInterval(() => {
+      current += step;
+      if (current >= target) {
+        current = target;
+        clearInterval(timer);
+      }
+      el.textContent = (Number.isInteger(target)
+        ? Math.floor(current)
+        : current.toFixed(1)) + suffix;
+    }, 20);
+  }
+
+  const statsObs = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        animateCounter(document.querySelectorAll('.hero-stat-num')[0], 8,  '+');
+        animateCounter(document.querySelectorAll('.hero-stat-num')[1], 100, '%');
+        animateCounter(document.querySelectorAll('.hero-stat-num')[2], 50, 'k+');
+        statsObs.disconnect();
+      }
+    });
+  }, { threshold: 0.5 });
+
+  const statsEl = document.querySelector('.hero-stats');
+  if (statsEl) statsObs.observe(statsEl);
+})();
+
+/* =====================================================
+   SMOOTH ACTIVE NAV LINKS
+   ===================================================== */
+
+(function() {
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-link');
+
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(section => {
+      if (window.scrollY >= section.offsetTop - 200) {
+        current = section.id;
+      }
+    });
+    navLinks.forEach(link => {
+      link.classList.toggle('active', link.getAttribute('href') === '#' + current);
+    });
+  }, { passive: true });
+})();
+
+/* =====================================================
+   WISHLIST TOGGLE
+   ===================================================== */
+
+document.querySelectorAll('.btn-wishlist').forEach(btn => {
+  btn.addEventListener('click', function() {
+    const isWished = this.textContent.includes('♥');
+    this.textContent = isWished ? '♡' : '♥';
+    this.style.color = isWished ? '' : 'rgba(255, 100, 100, 0.9)';
+    if (!isWished) {
+      showToast('❤️', 'Added to your <strong>Wishlist!</strong>');
+    }
+  });
+});
+
+/* =====================================================
+   TILT EFFECT on product cards
+   ===================================================== */
+
+(function() {
+  const cards = document.querySelectorAll('.product-card');
+
+  cards.forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      const cx   = rect.left + rect.width / 2;
+      const cy   = rect.top  + rect.height / 2;
+      const dx   = (e.clientX - cx) / (rect.width / 2);
+      const dy   = (e.clientY - cy) / (rect.height / 2);
+      card.style.transform = `
+        translateY(-12px)
+        rotateX(${-dy * 5}deg)
+        rotateY(${dx * 5}deg)
+      `;
+    });
+
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
+    });
+  });
+})();
+
+/* =====================================================
+   MARQUEE hover pause
+   ===================================================== */
+
+(function() {
+  const track = document.querySelector('.marquee-track');
+  if (!track) return;
+  track.parentElement.addEventListener('mouseenter', () => {
+    track.style.animationPlayState = 'paused';
+  });
+  track.parentElement.addEventListener('mouseleave', () => {
+    track.style.animationPlayState = 'running';
+  });
+})();
+
+/* =====================================================
+   KEYBOARD ACCESSIBILITY — FAQ
+   ===================================================== */
+
+document.querySelectorAll('.faq-question').forEach(btn => {
+  btn.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      btn.click();
+    }
+  });
+});
+
+/* =====================================================
+   PREFERS REDUCED MOTION — disable animations
+   ===================================================== */
+
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const style = document.createElement('style');
+  style.textContent = `
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  `;
+  document.head.appendChild(style);
+}
+
+/* =====================================================
+   TOUCH DEVICE: disable cursor
+   ===================================================== */
+
+(function() {
+  if ('ontouchstart' in window) {
+    document.querySelector('.cursor-dot').style.display = 'none';
+    document.querySelector('.cursor-ring').style.display = 'none';
+    document.body.style.cursor = 'auto';
+  }
+})();
+
+/* =====================================================
+   INITIALIZE CART WITH 0
+   ===================================================== */
+
+cart.render();
+
+console.log('%c YŌGRT %c v1.0.0 ', 
+  'background:#c4150e;color:#fff;padding:4px 8px;font-weight:bold;border-radius:4px 0 0 4px',
+  'background:#1e0201;color:#fff;padding:4px 8px;border-radius:0 4px 4px 0'
+);
+console.log('Premium yogurt website. Built with ❤️ and lots of CSS.');
+
+</script>
+</body>
+</html>
